@@ -51,3 +51,15 @@ UITBRAAK_UIT = [10, 20, 50]     # verkopen bij een nieuwe bodem van zoveel dagen
 # ---- MVRV-filter (alleen paper): python paper.py --mvrv ----
 MVRV_COINS = {"BTC": 0.5, "ETH": 0.5}
 MVRV_GEMIDDELDEN = [30, 50, 100, 150, 200, 365]   # dagen
+
+# ---- Meldingen op je telefoon via de gratis app ntfy (https://ntfy.sh) ----
+# Het onderwerp is geheim en staat NIET in de code: op GitHub zit het in de geheime
+# instelling NTFY_ONDERWERP (Settings > Secrets and variables > Actions). Leeg = geen meldingen.
+NTFY_ONDERWERP = ""
+
+# ---- Vergelijking "gewoon kopen en houden" per bot ----
+HOUDEN = {"v2": {"BTC": 0.7, "ETH": 0.3}, "snel": {"BTC": 0.7, "ETH": 0.3},
+          "uitbraak": {"BTC": 0.5, "ETH": 0.5}, "mvrv": {"BTC": 0.5, "ETH": 0.5},
+          "kansen": {"BTC": 0.5, "ETH": 0.5},
+          "v3": {c: 1 / len(V3_COINS) for c in V3_COINS},
+          "mix": {"IWDA": 0.6, "GOUD": 0.4}}

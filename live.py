@@ -40,7 +40,8 @@ def yahoo_nu(symbool: str) -> float:
 
 
 def main():
-    nodig = set()
+    import config
+    nodig = set(config.BITVAVO_MARKT) | set(YAHOO)   # alles, ook voor de vergelijking "gewoon houden"
     for pad in glob.glob(os.path.join(HIER, "paper_staat*.json")):
         try:
             nodig |= {c for c, q in json.load(open(pad)).get("coins", {}).items() if q}
@@ -53,11 +54,10 @@ def main():
     except Exception as e:  # geen internet of Bitvavo plat: dan gewoon de dagkoers houden
         print(f"Bitvavo-koersen niet gelukt: {e}")
     for naam, sym in YAHOO.items():
-        if naam in nodig:
-            try:
-                prijzen[naam] = yahoo_nu(sym)
-            except Exception as e:
-                print(f"Yahoo-koers {sym} niet gelukt: {e}")
+        try:
+            prijzen[naam] = yahoo_nu(sym)
+        except Exception as e:
+            print(f"Yahoo-koers {sym} niet gelukt: {e}")
     tijd = datetime.now().strftime("%Y-%m-%d %H:%M")
     with open(UIT, "w") as f:
         json.dump({"tijd": tijd, "prijzen": prijzen}, f, indent=2)

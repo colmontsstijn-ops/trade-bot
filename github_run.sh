@@ -16,5 +16,9 @@ case "$UUR" in
     ;;
 esac
 $PY live.py || echo "Live koersen overgeslagen."
+$PY vergelijking.py || echo "Vergelijking overgeslagen."
 $PY dashboard.py
+# Meldingen op je telefoon (ntfy): nieuwe trades en problemen; zondag 18:00 een weekoverzicht.
+$PY meldingen.py || echo "Meldingen overgeslagen."
+if [ "$(date -u +%u)" = "7" ] && [ "$UUR" = "17" ]; then $PY meldingen.py --week; fi
 mkdir -p docs && cp dashboard.html docs/inhoud.html

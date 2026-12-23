@@ -310,8 +310,31 @@ def sparkline(pts, lo, hi, kleur):
             f'<circle cx="{X(len(pts) - 1):.1f}" cy="{Y(pts[-1]):.1f}" r="3" class="punt" style="fill:var({kleur})"/></svg>')
 
 
+def houden_waarden(data):
+    """Wat elke bot waard was als je op zijn startdag gewoon had gekocht en gehouden."""
+    pad = os.path.join(HIER, "houden_start.json")
+    try:
+        start = json.load(open(pad))
+    except (OSError, ValueError):
+        return {}
+    nu = {}
+    for st, _, _ in data.values():
+        if st:
+            nu.update(st.get("prijzen", {}))
+    nu.update(LIVE["prijzen"])
+    uit = {}
+    for k, s in start.items():
+        w = config.HOUDEN.get(k, {})
+        try:
+            uit[k] = config.START_BEDRAG * sum(g * nu[c] / s["prijzen"][c] for c, g in w.items())
+        except (KeyError, ZeroDivisionError):
+            pass
+    return uit
+
+
 def overzicht(data):
     rijen, reeksen = [], {}
+    houden = houden_waarden(data)
     for k, t, u, _ in VERSIES:
         st, punten, alle = data[k]
         w = waarde_van(st, punten)
@@ -323,6 +346,11 @@ def overzicht(data):
         reeksen[k] = pts
         trades = [r for r in alle if is_trade(r)]
         laatste = ("laatste trade " + trades[-1]["dag"][8:10] + "-" + trades[-1]["dag"][5:7]) if trades else "nog geen trades"
+        h = houden.get(k)
+        if h is not None:
+            beter = "beter" if w + op > h + 0.5 else ("slechter" if w + op < h - 0.5 else "gelijk")
+            laatste += (f"<br>Gewoon houden: {eur(h)} ({pct(h / config.START_BEDRAG - 1)})"
+                        f" · bot doet het <b class='{ {'beter': 'plus', 'slechter': 'min'}.get(beter, '') }'>{beter}</b>")
         rijen.append((res, k, t, w, pts, belegd(st, w), laatste))
     alle_w = [v for _, _, _, _, pts, _, _ in rijen for v in pts] + [config.START_BEDRAG]
     lo, hi = min(alle_w), max(alle_w)
