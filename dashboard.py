@@ -80,7 +80,7 @@ def grafiek(reeksen):
     dagen = sorted({d for d, _ in alle})
     if len(dagen) == 1:
         dagen = dagen * 2
-    W, H, L, R, T, B = 760, 280, 56, 118, 16, 30
+    W, H, L, R, T, B = 760, 300, 56, 150, 16, 30
     vals = [v for _, v in alle] + [config.START_BEDRAG]
     lo, hi = min(vals), max(vals)
     marge = max((hi - lo) * 0.15, config.START_BEDRAG * 0.02)
@@ -204,14 +204,16 @@ CSS = """
 --tekst2:#9c9c9c;--lijn:#2c2c2c;--v2:#338ced;--v3:#e76624;--snel:#00a888;--uitbraak:#9887ef;--mvrv:#d28e05;--mix:#e05a8e;--kansen:#b9a22a;--plus:#0aac23;--min:#eb6263}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tekst);
 font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
+main{max-width:1080px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 14px 48px}
+@media(min-width:700px){main{padding:28px 20px 48px}}
+table{display:table}.kaart{overflow-x:auto}
 header h1{font-size:26px;margin:0}header p{margin:4px 0 0;color:var(--tekst2)}
 .banner{margin:16px 0 20px;padding:10px 14px;border-radius:10px;background:var(--surface);
 border:1px solid var(--lijn);color:var(--tekst2);font-size:14px}
 .blok{background:var(--surface);border:1px solid var(--lijn);border-radius:14px;padding:18px 20px;margin-bottom:20px}
 .blok h2{margin:0 0 2px;font-size:17px}
-.legende{display:flex;gap:18px;font-size:13px;color:var(--tekst2);margin:4px 0 8px}
-.legende span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;
+.legende{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--tekst2);margin:4px 0 8px}
+.legende span{white-space:nowrap}.legende span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;
 margin-right:6px;vertical-align:middle;background:var(--c)}
 .grafiek{width:100%;height:auto;display:block}
 .raster{stroke:var(--lijn);stroke-width:1}.start{stroke:var(--tekst2);stroke-dasharray:4 4;stroke-width:1;opacity:.6}
@@ -220,7 +222,7 @@ margin-right:6px;vertical-align:middle;background:var(--c)}
 .punt{stroke:var(--surface);stroke-width:2}.kruis{stroke:var(--tekst2);stroke-width:1;opacity:0}
 #tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--lijn);
 border-radius:8px;padding:6px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none}
-.raster2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:20px}
+.raster2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:20px}
 .kaart{background:var(--surface);border:1px solid var(--lijn);border-radius:14px;padding:18px 20px}
 .kop{display:flex;align-items:center;gap:8px}.kop h2{margin:0;font-size:18px}
 .stip{width:10px;height:10px;border-radius:50%}
@@ -265,7 +267,12 @@ def main():
                   if LIVE["tijd"] else "")
     pagina = f"""<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8">
 <meta http-equiv="refresh" content="300">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Tradebot dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tradebot</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tradebot"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icoon.png"><link rel="icon" href="icoon.png"><link rel="manifest" href="manifest.json">
 <style>{CSS}</style></head><body><main>
 <header><h1>Tradebot</h1><p>Bijgewerkt op {nu} · startbedrag {eur(config.START_BEDRAG)} per versie{live_tekst}</p></header>
 <div class="banner">Paper trading: dit is nep-geld op echte koersen (Bitvavo voor crypto, Yahoo Finance voor de 60/40-mix). Er worden geen echte orders geplaatst.</div>

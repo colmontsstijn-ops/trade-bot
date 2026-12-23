@@ -1,6 +1,11 @@
 <!DOCTYPE html><html lang="nl"><head><meta charset="utf-8">
 <meta http-equiv="refresh" content="300">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Tradebot dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tradebot</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tradebot"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icoon.png"><link rel="icon" href="icoon.png"><link rel="manifest" href="manifest.json">
 <style>
 :root{color-scheme:light;--bg:#f6f6f4;--surface:#fff;--tekst:#191919;--tekst2:#666;--lijn:#e6e6e3;
 --v2:#257de0;--v3:#f47230;--snel:#00b894;--uitbraak:#6a4ce2;--mvrv:#f2a600;--mix:#c2185b;--kansen:#7a6a00;--plus:#008a17;--min:#c73536}
@@ -8,14 +13,16 @@
 --tekst2:#9c9c9c;--lijn:#2c2c2c;--v2:#338ced;--v3:#e76624;--snel:#00a888;--uitbraak:#9887ef;--mvrv:#d28e05;--mix:#e05a8e;--kansen:#b9a22a;--plus:#0aac23;--min:#eb6263}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tekst);
 font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
+main{max-width:1080px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 14px 48px}
+@media(min-width:700px){main{padding:28px 20px 48px}}
+table{display:table}.kaart{overflow-x:auto}
 header h1{font-size:26px;margin:0}header p{margin:4px 0 0;color:var(--tekst2)}
 .banner{margin:16px 0 20px;padding:10px 14px;border-radius:10px;background:var(--surface);
 border:1px solid var(--lijn);color:var(--tekst2);font-size:14px}
 .blok{background:var(--surface);border:1px solid var(--lijn);border-radius:14px;padding:18px 20px;margin-bottom:20px}
 .blok h2{margin:0 0 2px;font-size:17px}
-.legende{display:flex;gap:18px;font-size:13px;color:var(--tekst2);margin:4px 0 8px}
-.legende span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;
+.legende{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--tekst2);margin:4px 0 8px}
+.legende span{white-space:nowrap}.legende span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;
 margin-right:6px;vertical-align:middle;background:var(--c)}
 .grafiek{width:100%;height:auto;display:block}
 .raster{stroke:var(--lijn);stroke-width:1}.start{stroke:var(--tekst2);stroke-dasharray:4 4;stroke-width:1;opacity:.6}
@@ -24,7 +31,7 @@ margin-right:6px;vertical-align:middle;background:var(--c)}
 .punt{stroke:var(--surface);stroke-width:2}.kruis{stroke:var(--tekst2);stroke-width:1;opacity:0}
 #tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--lijn);
 border-radius:8px;padding:6px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none}
-.raster2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:20px}
+.raster2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:20px}
 .kaart{background:var(--surface);border:1px solid var(--lijn);border-radius:14px;padding:18px 20px}
 .kop{display:flex;align-items:center;gap:8px}.kop h2{margin:0;font-size:18px}
 .stip{width:10px;height:10px;border-radius:50%}
@@ -44,51 +51,51 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--lijn)}.r{text-align:right;fo
 .balk{height:6px;background:var(--lijn);border-radius:3px;overflow:hidden}
 .balk i{display:block;height:100%;background:var(--tekst2);border-radius:3px}.voet{font-size:12px;color:var(--tekst2);margin:12px 0 0}
 </style></head><body><main>
-<header><h1>Tradebot</h1><p>Bijgewerkt op 23-12-2026 20:34 · startbedrag € 1.000,00 per versie · koersen van 20:34 (de dagelijkse bots beslissen één keer per dag)</p></header>
+<header><h1>Tradebot</h1><p>Bijgewerkt op 23-12-2026 19:36 · startbedrag € 1.000,00 per versie · koersen van 20:34 (de dagelijkse bots beslissen één keer per dag)</p></header>
 <div class="banner">Paper trading: dit is nep-geld op echte koersen (Bitvavo voor crypto, Yahoo Finance voor de 60/40-mix). Er worden geen echte orders geplaatst.</div>
 <div class="blok"><h2>Waarde per dag</h2>
 <div class="legende"><span style="--c:var(--v2)">Versie 2</span><span style="--c:var(--v3)">Variant 3</span><span style="--c:var(--snel)">Middelsnel</span><span style="--c:var(--uitbraak)">Uitbraak</span><span style="--c:var(--mvrv)">MVRV-filter</span><span style="--c:var(--mix)">60/40-mix</span><span style="--c:var(--kansen)">Kansen-jager</span></div>
-<svg viewBox="0 0 760 280" class="grafiek" role="img" aria-label="Waarde van de nep-portefeuilles per dag">
-<line x1="56" x2="642" y1="250.0" y2="250.0" class="raster"/>
-<text x="48" y="254.0" class="as" text-anchor="end">976</text>
-<line x1="56" x2="642" y1="191.5" y2="191.5" class="raster"/>
-<text x="48" y="195.5" class="as" text-anchor="end">989</text>
-<line x1="56" x2="642" y1="133.0" y2="133.0" class="raster"/>
-<text x="48" y="137.0" class="as" text-anchor="end">1,001</text>
-<line x1="56" x2="642" y1="74.5" y2="74.5" class="raster"/>
-<text x="48" y="78.5" class="as" text-anchor="end">1,013</text>
-<line x1="56" x2="642" y1="16.0" y2="16.0" class="raster"/>
+<svg viewBox="0 0 760 300" class="grafiek" role="img" aria-label="Waarde van de nep-portefeuilles per dag">
+<line x1="56" x2="610" y1="270.0" y2="270.0" class="raster"/>
+<text x="48" y="274.0" class="as" text-anchor="end">976</text>
+<line x1="56" x2="610" y1="206.5" y2="206.5" class="raster"/>
+<text x="48" y="210.5" class="as" text-anchor="end">989</text>
+<line x1="56" x2="610" y1="143.0" y2="143.0" class="raster"/>
+<text x="48" y="147.0" class="as" text-anchor="end">1,001</text>
+<line x1="56" x2="610" y1="79.5" y2="79.5" class="raster"/>
+<text x="48" y="83.5" class="as" text-anchor="end">1,013</text>
+<line x1="56" x2="610" y1="16.0" y2="16.0" class="raster"/>
 <text x="48" y="20.0" class="as" text-anchor="end">1,025</text>
-<line x1="56" x2="642" y1="136.3" y2="136.3" class="start"/>
-<text x="60" y="131.3" class="as">start</text>
-<text x="642.0" y="272" class="as" text-anchor="middle">12-23</text>
-<text x="56.0" y="272" class="as" text-anchor="middle">12-08</text>
-<text x="368.5" y="272" class="as" text-anchor="middle">12-16</text>
-<path d="M56.0,136.3 L95.1,136.3 L134.1,136.3 L173.2,136.3 L212.3,136.3 L251.3,136.3 L290.4,136.3 L329.5,136.3 L368.5,136.3 L407.6,136.3 L446.7,136.3 L485.7,136.3 L524.8,136.3 L563.9,136.3 L602.9,136.3" class="lijn" style="stroke:var(--v2)"/>
-<circle cx="602.9" cy="136.3" r="4" class="punt" style="fill:var(--v2)"/>
-<path d="M56.0,136.3 L95.1,136.3 L134.1,136.3 L173.2,136.3 L212.3,136.3 L251.3,136.3 L290.4,136.3 L329.5,136.3 L368.5,136.3 L407.6,136.3 L446.7,136.3 L485.7,136.3 L524.8,136.3 L563.9,136.3 L602.9,136.3" class="lijn" style="stroke:var(--v3)"/>
-<circle cx="602.9" cy="136.3" r="4" class="punt" style="fill:var(--v3)"/>
-<path d="M173.2,136.3 L212.3,136.3 L251.3,136.3 L290.4,136.3 L329.5,136.3 L368.5,136.3 L407.6,136.3 L446.7,136.3 L485.7,136.3 L524.8,136.3 L563.9,137.9 L602.9,118.5" class="lijn" style="stroke:var(--snel)"/>
-<circle cx="602.9" cy="118.5" r="4" class="punt" style="fill:var(--snel)"/>
-<path d="M212.3,136.3 L251.3,136.3 L290.4,136.3 L329.5,136.3 L368.5,136.3 L407.6,136.3 L446.7,136.3 L485.7,136.3 L524.8,136.3 L563.9,136.3 L602.9,136.3" class="lijn" style="stroke:var(--uitbraak)"/>
-<circle cx="602.9" cy="136.3" r="4" class="punt" style="fill:var(--uitbraak)"/>
-<path d="M212.3,136.3 L251.3,136.3 L290.4,136.3 L329.5,136.3 L368.5,136.3 L407.6,136.3 L446.7,136.3 L485.7,136.3 L524.8,136.3 L563.9,136.3 L602.9,136.3" class="lijn" style="stroke:var(--mvrv)"/>
-<circle cx="602.9" cy="136.3" r="4" class="punt" style="fill:var(--mvrv)"/>
-<path d="M407.6,153.2 L602.9,134.8 L642.0,112.8" class="lijn" style="stroke:var(--mix)"/>
-<circle cx="642.0" cy="112.8" r="4" class="punt" style="fill:var(--mix)"/>
-<path d="M642.0,136.3" class="lijn" style="stroke:var(--kansen)"/>
-<circle cx="642.0" cy="136.3" r="4" class="punt" style="fill:var(--kansen)"/>
-<text x="652" y="116.8" class="label">60/40-mix 1,005</text>
-<text x="652" y="132.8" class="label">Middelsnel 1,004</text>
-<text x="652" y="148.8" class="label">Kansen-jager 1,000</text>
-<text x="652" y="164.8" class="label">MVRV-filter 1,000</text>
-<text x="652" y="180.8" class="label">Uitbraak 1,000</text>
-<text x="652" y="196.8" class="label">Variant 3 1,000</text>
-<text x="652" y="212.8" class="label">Versie 2 1,000</text>
-<line id="kruis" x1="0" x2="0" y1="16" y2="250" class="kruis"/>
-<rect x="56" y="16" width="586" height="234" fill="transparent" id="hover"/>
+<line x1="56" x2="610" y1="146.5" y2="146.5" class="start"/>
+<text x="60" y="141.5" class="as">start</text>
+<text x="56.0" y="292" class="as" text-anchor="middle">12-08</text>
+<text x="351.5" y="292" class="as" text-anchor="middle">12-16</text>
+<text x="610.0" y="292" class="as" text-anchor="middle">12-23</text>
+<path d="M56.0,146.5 L92.9,146.5 L129.9,146.5 L166.8,146.5 L203.7,146.5 L240.7,146.5 L277.6,146.5 L314.5,146.5 L351.5,146.5 L388.4,146.5 L425.3,146.5 L462.3,146.5 L499.2,146.5 L536.1,146.5 L573.1,146.5" class="lijn" style="stroke:var(--v2)"/>
+<circle cx="573.1" cy="146.5" r="4" class="punt" style="fill:var(--v2)"/>
+<path d="M56.0,146.5 L92.9,146.5 L129.9,146.5 L166.8,146.5 L203.7,146.5 L240.7,146.5 L277.6,146.5 L314.5,146.5 L351.5,146.5 L388.4,146.5 L425.3,146.5 L462.3,146.5 L499.2,146.5 L536.1,146.5 L573.1,146.5" class="lijn" style="stroke:var(--v3)"/>
+<circle cx="573.1" cy="146.5" r="4" class="punt" style="fill:var(--v3)"/>
+<path d="M166.8,146.5 L203.7,146.5 L240.7,146.5 L277.6,146.5 L314.5,146.5 L351.5,146.5 L388.4,146.5 L425.3,146.5 L462.3,146.5 L499.2,146.5 L536.1,148.3 L573.1,127.2" class="lijn" style="stroke:var(--snel)"/>
+<circle cx="573.1" cy="127.2" r="4" class="punt" style="fill:var(--snel)"/>
+<path d="M203.7,146.5 L240.7,146.5 L277.6,146.5 L314.5,146.5 L351.5,146.5 L388.4,146.5 L425.3,146.5 L462.3,146.5 L499.2,146.5 L536.1,146.5 L573.1,146.5" class="lijn" style="stroke:var(--uitbraak)"/>
+<circle cx="573.1" cy="146.5" r="4" class="punt" style="fill:var(--uitbraak)"/>
+<path d="M203.7,146.5 L240.7,146.5 L277.6,146.5 L314.5,146.5 L351.5,146.5 L388.4,146.5 L425.3,146.5 L462.3,146.5 L499.2,146.5 L536.1,146.5 L573.1,146.5" class="lijn" style="stroke:var(--mvrv)"/>
+<circle cx="573.1" cy="146.5" r="4" class="punt" style="fill:var(--mvrv)"/>
+<path d="M388.4,164.9 L573.1,144.9 L610.0,121.1" class="lijn" style="stroke:var(--mix)"/>
+<circle cx="610.0" cy="121.1" r="4" class="punt" style="fill:var(--mix)"/>
+<path d="M610.0,146.5" class="lijn" style="stroke:var(--kansen)"/>
+<circle cx="610.0" cy="146.5" r="4" class="punt" style="fill:var(--kansen)"/>
+<text x="620" y="125.1" class="label">60/40-mix 1,005</text>
+<text x="620" y="141.1" class="label">Middelsnel 1,004</text>
+<text x="620" y="157.1" class="label">Kansen-jager 1,000</text>
+<text x="620" y="173.1" class="label">MVRV-filter 1,000</text>
+<text x="620" y="189.1" class="label">Uitbraak 1,000</text>
+<text x="620" y="205.1" class="label">Variant 3 1,000</text>
+<text x="620" y="221.1" class="label">Versie 2 1,000</text>
+<line id="kruis" x1="0" x2="0" y1="16" y2="270" class="kruis"/>
+<rect x="56" y="16" width="554" height="254" fill="transparent" id="hover"/>
 </svg>
-<script>const GRAF={"x": [56.0, 95.06666666666666, 134.13333333333333, 173.2, 212.26666666666668, 251.33333333333334, 290.4, 329.46666666666664, 368.53333333333336, 407.6, 446.6666666666667, 485.73333333333335, 524.8, 563.8666666666667, 602.9333333333333, 642.0], "dagen": ["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23"], "reeksen": [{"naam": "Versie 2", "w": {"2026-12-08": 1000.0, "2026-12-09": 1000.0, "2026-12-10": 1000.0, "2026-12-11": 1000.0, "2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 1000.0, "2026-12-22": 1000.0}}, {"naam": "Variant 3", "w": {"2026-12-08": 1000.0, "2026-12-09": 1000.0, "2026-12-10": 1000.0, "2026-12-11": 1000.0, "2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 1000.0, "2026-12-22": 1000.0}}, {"naam": "Middelsnel", "w": {"2026-12-11": 1000.0, "2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 999.67, "2026-12-22": 1003.68}}, {"naam": "Uitbraak", "w": {"2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 1000.0, "2026-12-22": 1000.0}}, {"naam": "MVRV-filter", "w": {"2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 1000.0, "2026-12-22": 1000.0}}, {"naam": "60/40-mix", "w": {"2026-12-17": 996.5, "2026-12-22": 1000.31, "2026-12-23": 1004.85}}, {"naam": "Kansen-jager", "w": {"2026-12-23": 1000.0}}]};</script></div>
+<script>const GRAF={"x": [56.0, 92.93333333333334, 129.86666666666667, 166.8, 203.73333333333332, 240.66666666666666, 277.6, 314.53333333333336, 351.46666666666664, 388.4, 425.3333333333333, 462.26666666666665, 499.2, 536.1333333333333, 573.0666666666667, 610.0], "dagen": ["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23"], "reeksen": [{"naam": "Versie 2", "w": {"2026-12-08": 1000.0, "2026-12-09": 1000.0, "2026-12-10": 1000.0, "2026-12-11": 1000.0, "2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 1000.0, "2026-12-22": 1000.0}}, {"naam": "Variant 3", "w": {"2026-12-08": 1000.0, "2026-12-09": 1000.0, "2026-12-10": 1000.0, "2026-12-11": 1000.0, "2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 1000.0, "2026-12-22": 1000.0}}, {"naam": "Middelsnel", "w": {"2026-12-11": 1000.0, "2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 999.67, "2026-12-22": 1003.68}}, {"naam": "Uitbraak", "w": {"2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 1000.0, "2026-12-22": 1000.0}}, {"naam": "MVRV-filter", "w": {"2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 1000.0, "2026-12-22": 1000.0}}, {"naam": "60/40-mix", "w": {"2026-12-17": 996.5, "2026-12-22": 1000.31, "2026-12-23": 1004.85}}, {"naam": "Kansen-jager", "w": {"2026-12-23": 1000.0}}]};</script></div>
 <div class="raster2">
 <section class="kaart">
   <div class="kop"><span class="stip" style="background:var(--v2)"></span><h2>Versie 2</h2></div>
