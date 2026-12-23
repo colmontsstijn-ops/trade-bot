@@ -7,6 +7,21 @@
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icoon.png"><link rel="icon" href="icoon.png"><link rel="manifest" href="manifest.json">
 <style>
+.status{border-radius:12px;padding:10px 14px;margin:14px 0;font-size:14px;font-weight:550}
+.status.ok{background:color-mix(in srgb,var(--plus) 12%,var(--surface));color:var(--tekst)}
+.status.let{background:color-mix(in srgb,var(--mvrv) 22%,var(--surface));color:var(--tekst)}
+.held{display:flex;flex-direction:column;gap:2px}.held .groot{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}
+.rij{display:grid;grid-template-columns:1fr 92px auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--lijn)}
+.rij:last-child{border-bottom:0}.naam{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-width:0}
+.naam small{flex-basis:100%;color:var(--tekst2);font-size:12px;padding-left:18px}
+.spark{width:92px;height:30px;display:block}.bedrag{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bedrag small{display:block;font-size:12px;font-weight:500}
+.item{display:grid;grid-template-columns:46px 10px 1fr;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--lijn);font-size:14px}
+.item:last-child{border-bottom:0}.item .stip{margin-top:6px}.dag{color:var(--tekst2);font-variant-numeric:tabular-nums}
+.act{color:var(--tekst2);font-size:13px}
+details summary{cursor:pointer;list-style:none}details summary h2{display:inline}details summary::after{content:" ▾";color:var(--tekst2)}
+details[open] .raster2{margin-top:14px}details .kaart{border:1px solid var(--lijn)}
+
 :root{color-scheme:light;--bg:#f6f6f4;--surface:#fff;--tekst:#191919;--tekst2:#666;--lijn:#e6e6e3;
 --v2:#257de0;--v3:#f47230;--snel:#00b894;--uitbraak:#6a4ce2;--mvrv:#f2a600;--mix:#c2185b;--kansen:#7a6a00;--plus:#008a17;--min:#c73536}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111;--surface:#191919;--tekst:#efefef;
@@ -51,59 +66,23 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--lijn)}.r{text-align:right;fo
 .balk{height:6px;background:var(--lijn);border-radius:3px;overflow:hidden}
 .balk i{display:block;height:100%;background:var(--tekst2);border-radius:3px}.voet{font-size:12px;color:var(--tekst2);margin:12px 0 0}
 </style></head><body><main>
-<header><h1>Tradebot</h1><p>Bijgewerkt op 23-12-2026 19:36 · startbedrag € 1.000,00 per versie · koersen van 20:34 (de dagelijkse bots beslissen één keer per dag)</p></header>
-<div class="banner">Paper trading: dit is nep-geld op echte koersen (Bitvavo voor crypto, Yahoo Finance voor de 60/40-mix). Er worden geen echte orders geplaatst.</div>
-<div class="blok"><h2>Waarde per dag</h2>
-<div class="legende"><span style="--c:var(--v2)">Versie 2</span><span style="--c:var(--v3)">Variant 3</span><span style="--c:var(--snel)">Middelsnel</span><span style="--c:var(--uitbraak)">Uitbraak</span><span style="--c:var(--mvrv)">MVRV-filter</span><span style="--c:var(--mix)">60/40-mix</span><span style="--c:var(--kansen)">Kansen-jager</span></div>
-<svg viewBox="0 0 760 300" class="grafiek" role="img" aria-label="Waarde van de nep-portefeuilles per dag">
-<line x1="56" x2="610" y1="270.0" y2="270.0" class="raster"/>
-<text x="48" y="274.0" class="as" text-anchor="end">976</text>
-<line x1="56" x2="610" y1="206.5" y2="206.5" class="raster"/>
-<text x="48" y="210.5" class="as" text-anchor="end">989</text>
-<line x1="56" x2="610" y1="143.0" y2="143.0" class="raster"/>
-<text x="48" y="147.0" class="as" text-anchor="end">1,001</text>
-<line x1="56" x2="610" y1="79.5" y2="79.5" class="raster"/>
-<text x="48" y="83.5" class="as" text-anchor="end">1,013</text>
-<line x1="56" x2="610" y1="16.0" y2="16.0" class="raster"/>
-<text x="48" y="20.0" class="as" text-anchor="end">1,025</text>
-<line x1="56" x2="610" y1="146.5" y2="146.5" class="start"/>
-<text x="60" y="141.5" class="as">start</text>
-<text x="56.0" y="292" class="as" text-anchor="middle">12-08</text>
-<text x="351.5" y="292" class="as" text-anchor="middle">12-16</text>
-<text x="610.0" y="292" class="as" text-anchor="middle">12-23</text>
-<path d="M56.0,146.5 L92.9,146.5 L129.9,146.5 L166.8,146.5 L203.7,146.5 L240.7,146.5 L277.6,146.5 L314.5,146.5 L351.5,146.5 L388.4,146.5 L425.3,146.5 L462.3,146.5 L499.2,146.5 L536.1,146.5 L573.1,146.5" class="lijn" style="stroke:var(--v2)"/>
-<circle cx="573.1" cy="146.5" r="4" class="punt" style="fill:var(--v2)"/>
-<path d="M56.0,146.5 L92.9,146.5 L129.9,146.5 L166.8,146.5 L203.7,146.5 L240.7,146.5 L277.6,146.5 L314.5,146.5 L351.5,146.5 L388.4,146.5 L425.3,146.5 L462.3,146.5 L499.2,146.5 L536.1,146.5 L573.1,146.5" class="lijn" style="stroke:var(--v3)"/>
-<circle cx="573.1" cy="146.5" r="4" class="punt" style="fill:var(--v3)"/>
-<path d="M166.8,146.5 L203.7,146.5 L240.7,146.5 L277.6,146.5 L314.5,146.5 L351.5,146.5 L388.4,146.5 L425.3,146.5 L462.3,146.5 L499.2,146.5 L536.1,148.3 L573.1,127.2" class="lijn" style="stroke:var(--snel)"/>
-<circle cx="573.1" cy="127.2" r="4" class="punt" style="fill:var(--snel)"/>
-<path d="M203.7,146.5 L240.7,146.5 L277.6,146.5 L314.5,146.5 L351.5,146.5 L388.4,146.5 L425.3,146.5 L462.3,146.5 L499.2,146.5 L536.1,146.5 L573.1,146.5" class="lijn" style="stroke:var(--uitbraak)"/>
-<circle cx="573.1" cy="146.5" r="4" class="punt" style="fill:var(--uitbraak)"/>
-<path d="M203.7,146.5 L240.7,146.5 L277.6,146.5 L314.5,146.5 L351.5,146.5 L388.4,146.5 L425.3,146.5 L462.3,146.5 L499.2,146.5 L536.1,146.5 L573.1,146.5" class="lijn" style="stroke:var(--mvrv)"/>
-<circle cx="573.1" cy="146.5" r="4" class="punt" style="fill:var(--mvrv)"/>
-<path d="M388.4,164.9 L573.1,144.9 L610.0,121.1" class="lijn" style="stroke:var(--mix)"/>
-<circle cx="610.0" cy="121.1" r="4" class="punt" style="fill:var(--mix)"/>
-<path d="M610.0,146.5" class="lijn" style="stroke:var(--kansen)"/>
-<circle cx="610.0" cy="146.5" r="4" class="punt" style="fill:var(--kansen)"/>
-<text x="620" y="125.1" class="label">60/40-mix 1,005</text>
-<text x="620" y="141.1" class="label">Middelsnel 1,004</text>
-<text x="620" y="157.1" class="label">Kansen-jager 1,000</text>
-<text x="620" y="173.1" class="label">MVRV-filter 1,000</text>
-<text x="620" y="189.1" class="label">Uitbraak 1,000</text>
-<text x="620" y="205.1" class="label">Variant 3 1,000</text>
-<text x="620" y="221.1" class="label">Versie 2 1,000</text>
-<line id="kruis" x1="0" x2="0" y1="16" y2="270" class="kruis"/>
-<rect x="56" y="16" width="554" height="254" fill="transparent" id="hover"/>
-</svg>
-<script>const GRAF={"x": [56.0, 92.93333333333334, 129.86666666666667, 166.8, 203.73333333333332, 240.66666666666666, 277.6, 314.53333333333336, 351.46666666666664, 388.4, 425.3333333333333, 462.26666666666665, 499.2, 536.1333333333333, 573.0666666666667, 610.0], "dagen": ["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23"], "reeksen": [{"naam": "Versie 2", "w": {"2026-12-08": 1000.0, "2026-12-09": 1000.0, "2026-12-10": 1000.0, "2026-12-11": 1000.0, "2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 1000.0, "2026-12-22": 1000.0}}, {"naam": "Variant 3", "w": {"2026-12-08": 1000.0, "2026-12-09": 1000.0, "2026-12-10": 1000.0, "2026-12-11": 1000.0, "2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 1000.0, "2026-12-22": 1000.0}}, {"naam": "Middelsnel", "w": {"2026-12-11": 1000.0, "2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 999.67, "2026-12-22": 1003.68}}, {"naam": "Uitbraak", "w": {"2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 1000.0, "2026-12-22": 1000.0}}, {"naam": "MVRV-filter", "w": {"2026-12-12": 1000.0, "2026-12-13": 1000.0, "2026-12-14": 1000.0, "2026-12-15": 1000.0, "2026-12-16": 1000.0, "2026-12-17": 1000.0, "2026-12-18": 1000.0, "2026-12-19": 1000.0, "2026-12-20": 1000.0, "2026-12-21": 1000.0, "2026-12-22": 1000.0}}, {"naam": "60/40-mix", "w": {"2026-12-17": 996.5, "2026-12-22": 1000.31, "2026-12-23": 1004.85}}, {"naam": "Kansen-jager", "w": {"2026-12-23": 1000.0}}]};</script></div>
-<div class="raster2">
+<header><h1>Tradebot</h1><p>Nep-geld op echte koersen · bijgewerkt 23-12 19:46</p></header>
+<div class="status ok">✓ Alles draait · koersen van 20:34 · volgende controle binnen het uur</div>
+<div class="blok held"><span class="k">Alle 7 bots samen</span>
+<span class="groot">€ 7.004,82</span>
+<span class="plus">€ +4,82 (+0,1%) sinds de start met € 7.000,00</span></div>
+<div class="blok"><h2>Stand per bot</h2><p class="sub">Waarde nu en verloop van de laatste 30 dagen (stippellijn = start € 1.000,00)</p>
+<div class="rij"><div class="naam"><span class="stip" style="background:var(--mix)"></span><b>60/40-mix</b><small>100% belegd · laatste trade 17-12</small></div><svg viewBox="0 0 120 34" class="spark" aria-hidden="true"><line x1="0" x2="120" y1="18.0" y2="18.0" class="start"/><path d="M2.0,23.4 L40.7,17.6 L79.3,10.6 L118.0,10.6" class="lijn" style="stroke:var(--mix)"/><circle cx="118.0" cy="10.6" r="3" class="punt" style="fill:var(--mix)"/></svg><div class="r bedrag">€ 1.004,85<small class="plus">+0,5%</small></div></div><div class="rij"><div class="naam"><span class="stip" style="background:var(--v2)"></span><b>Versie 2</b><small>0% belegd · nog geen trades</small></div><svg viewBox="0 0 120 34" class="spark" aria-hidden="true"><line x1="0" x2="120" y1="18.0" y2="18.0" class="start"/><path d="M2.0,18.0 L9.7,18.0 L17.5,18.0 L25.2,18.0 L32.9,18.0 L40.7,18.0 L48.4,18.0 L56.1,18.0 L63.9,18.0 L71.6,18.0 L79.3,18.0 L87.1,18.0 L94.8,18.0 L102.5,18.0 L110.3,18.0 L118.0,18.0" class="lijn" style="stroke:var(--v2)"/><circle cx="118.0" cy="18.0" r="3" class="punt" style="fill:var(--v2)"/></svg><div class="r bedrag">€ 1.000,00<small class="">0,0%</small></div></div><div class="rij"><div class="naam"><span class="stip" style="background:var(--v3)"></span><b>Variant 3</b><small>0% belegd · nog geen trades</small></div><svg viewBox="0 0 120 34" class="spark" aria-hidden="true"><line x1="0" x2="120" y1="18.0" y2="18.0" class="start"/><path d="M2.0,18.0 L9.7,18.0 L17.5,18.0 L25.2,18.0 L32.9,18.0 L40.7,18.0 L48.4,18.0 L56.1,18.0 L63.9,18.0 L71.6,18.0 L79.3,18.0 L87.1,18.0 L94.8,18.0 L102.5,18.0 L110.3,18.0 L118.0,18.0" class="lijn" style="stroke:var(--v3)"/><circle cx="118.0" cy="18.0" r="3" class="punt" style="fill:var(--v3)"/></svg><div class="r bedrag">€ 1.000,00<small class="">0,0%</small></div></div><div class="rij"><div class="naam"><span class="stip" style="background:var(--uitbraak)"></span><b>Uitbraak</b><small>0% belegd · nog geen trades</small></div><svg viewBox="0 0 120 34" class="spark" aria-hidden="true"><line x1="0" x2="120" y1="18.0" y2="18.0" class="start"/><path d="M2.0,18.0 L12.5,18.0 L23.1,18.0 L33.6,18.0 L44.2,18.0 L54.7,18.0 L65.3,18.0 L75.8,18.0 L86.4,18.0 L96.9,18.0 L107.5,18.0 L118.0,18.0" class="lijn" style="stroke:var(--uitbraak)"/><circle cx="118.0" cy="18.0" r="3" class="punt" style="fill:var(--uitbraak)"/></svg><div class="r bedrag">€ 1.000,00<small class="">0,0%</small></div></div><div class="rij"><div class="naam"><span class="stip" style="background:var(--mvrv)"></span><b>MVRV-filter</b><small>0% belegd · nog geen trades</small></div><svg viewBox="0 0 120 34" class="spark" aria-hidden="true"><line x1="0" x2="120" y1="18.0" y2="18.0" class="start"/><path d="M2.0,18.0 L12.5,18.0 L23.1,18.0 L33.6,18.0 L44.2,18.0 L54.7,18.0 L65.3,18.0 L75.8,18.0 L86.4,18.0 L96.9,18.0 L107.5,18.0 L118.0,18.0" class="lijn" style="stroke:var(--mvrv)"/><circle cx="118.0" cy="18.0" r="3" class="punt" style="fill:var(--mvrv)"/></svg><div class="r bedrag">€ 1.000,00<small class="">0,0%</small></div></div><div class="rij"><div class="naam"><span class="stip" style="background:var(--kansen)"></span><b>Kansen-jager</b><small>0% belegd · nog geen trades</small></div><svg viewBox="0 0 120 34" class="spark" aria-hidden="true"><line x1="0" x2="120" y1="18.0" y2="18.0" class="start"/><path d="M2.0,18.0 L118.0,18.0" class="lijn" style="stroke:var(--kansen)"/><circle cx="118.0" cy="18.0" r="3" class="punt" style="fill:var(--kansen)"/></svg><div class="r bedrag">€ 1.000,00<small class="">0,0%</small></div></div><div class="rij"><div class="naam"><span class="stip" style="background:var(--snel)"></span><b>Middelsnel</b><small>22% belegd · laatste trade 22-12</small></div><svg viewBox="0 0 120 34" class="spark" aria-hidden="true"><line x1="0" x2="120" y1="18.0" y2="18.0" class="start"/><path d="M2.0,18.0 L11.7,18.0 L21.3,18.0 L31.0,18.0 L40.7,18.0 L50.3,18.0 L60.0,18.0 L69.7,18.0 L79.3,18.0 L89.0,18.0 L98.7,18.5 L108.3,12.4 L118.0,18.1" class="lijn" style="stroke:var(--snel)"/><circle cx="118.0" cy="18.1" r="3" class="punt" style="fill:var(--snel)"/></svg><div class="r bedrag">€ 999,97<small class="min">0,0%</small></div></div></div>
+<div class="blok"><h2>Markt nu</h2><div class="cijfers"><div><span class='k'>BTC</span><span class='v'>€ 44.129,00 <small class="min">-1,6% sinds slot</small></span></div><div><span class='k'>ETH</span><span class='v'>€ 1.418,07 <small class="min">-1,7% sinds slot</small></span></div></div><p class="voet">Trend: 0 van 32 signalen op stijgen. De trendbots wachten in cash.</p><p class="voet">Kansen-jager: Onder de top van de laatste 90 uur: BTC -3.5%, ETH -3.5%. Hij koopt vanaf -10%.</p></div>
+<div class="blok"><h2>Aankopen en verkopen</h2><p class="sub">Laatste twee weken, nieuwste eerst</p><div class="item"><span class="dag">22-12</span><span class="stip" style="background:var(--snel)"></span><div><b>Middelsnel</b><br><span class="act">KOOP BTC 0.002486 @ 44825.00</span></div></div><div class="item"><span class="dag">21-12</span><span class="stip" style="background:var(--snel)"></span><div><b>Middelsnel</b><br><span class="act">KOOP ETH 0.079262 @ 1388.27</span></div></div><div class="item"><span class="dag">17-12</span><span class="stip" style="background:var(--mix)"></span><div><b>60/40-mix</b><br><span class="act">KOOP GOUD 3.6105 @ 110.40<br>KOOP IWDA 4.6813 @ 127.72</span></div></div></div>
+<details class="blok"><summary><h2>Details per bot</h2></summary><div class="raster2">
 <section class="kaart">
   <div class="kop"><span class="stip" style="background:var(--v2)"></span><h2>Versie 2</h2></div>
   <p class="sub">BTC 70% / ETH 30%</p>
   <div class="cijfers">
     <div><span class="k">Waarde nu</span><span class="v">€ 1.000,00</span></div>
     <div><span class="k">Resultaat</span><span class="v plus">€ +0,00
-      <small>+0,0%</small></span></div>
+      <small>0,0%</small></span></div>
     <div><span class="k">Winst opgenomen</span><span class="v">€ 0,00</span></div>
   </div>
   <h3>Wat de bot nu bezit</h3>
@@ -121,7 +100,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--lijn)}.r{text-align:right;fo
   <div class="cijfers">
     <div><span class="k">Waarde nu</span><span class="v">€ 1.000,00</span></div>
     <div><span class="k">Resultaat</span><span class="v plus">€ +0,00
-      <small>+0,0%</small></span></div>
+      <small>0,0%</small></span></div>
     <div><span class="k">Winst opgenomen</span><span class="v">€ 0,00</span></div>
   </div>
   <h3>Wat de bot nu bezit</h3>
@@ -139,7 +118,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--lijn)}.r{text-align:right;fo
   <div class="cijfers">
     <div><span class="k">Waarde nu</span><span class="v">€ 999,97</span></div>
     <div><span class="k">Resultaat</span><span class="v min">€ -0,03
-      <small>-0,0%</small></span></div>
+      <small>0,0%</small></span></div>
     <div><span class="k">Winst opgenomen</span><span class="v">€ 0,00</span></div>
   </div>
   <h3>Wat de bot nu bezit</h3>
@@ -157,7 +136,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--lijn)}.r{text-align:right;fo
   <div class="cijfers">
     <div><span class="k">Waarde nu</span><span class="v">€ 1.000,00</span></div>
     <div><span class="k">Resultaat</span><span class="v plus">€ +0,00
-      <small>+0,0%</small></span></div>
+      <small>0,0%</small></span></div>
     <div><span class="k">Winst opgenomen</span><span class="v">€ 0,00</span></div>
   </div>
   <h3>Wat de bot nu bezit</h3>
@@ -175,7 +154,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--lijn)}.r{text-align:right;fo
   <div class="cijfers">
     <div><span class="k">Waarde nu</span><span class="v">€ 1.000,00</span></div>
     <div><span class="k">Resultaat</span><span class="v plus">€ +0,00
-      <small>+0,0%</small></span></div>
+      <small>0,0%</small></span></div>
     <div><span class="k">Winst opgenomen</span><span class="v">€ 0,00</span></div>
   </div>
   <h3>Wat de bot nu bezit</h3>
@@ -211,7 +190,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--lijn)}.r{text-align:right;fo
   <div class="cijfers">
     <div><span class="k">Waarde nu</span><span class="v">€ 1.000,00</span></div>
     <div><span class="k">Resultaat</span><span class="v plus">€ +0,00
-      <small>+0,0%</small></span></div>
+      <small>0,0%</small></span></div>
     <div><span class="k">Winst opgenomen</span><span class="v">€ 0,00</span></div>
   </div>
   <h3>Wat de bot nu bezit</h3>
@@ -222,17 +201,6 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--lijn)}.r{text-align:right;fo
   <h3>Laatste trades</h3>
   <table class="trades"><tbody><tr><td colspan=2 class='leeg'>Nog geen trades.</td></tr></tbody></table>
   <p class="voet">Laatste beslissing (koersdag): 2026-12-23</p>
-</section></div>
-</main><div id="tip"></div><script>
-(function(){if(typeof GRAF==='undefined')return;const svg=document.querySelector('.grafiek');
-const hv=document.getElementById('hover'),kr=document.getElementById('kruis'),tip=document.getElementById('tip');
-const fmt=v=>'€ '+v.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
-hv.addEventListener('mousemove',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
-const p=pt.matrixTransform(svg.getScreenCTM().inverse());let b=0;
-GRAF.x.forEach((x,i)=>{if(Math.abs(x-p.x)<Math.abs(GRAF.x[b]-p.x))b=i});
-const d=GRAF.dagen[b];kr.setAttribute('x1',GRAF.x[b]);kr.setAttribute('x2',GRAF.x[b]);kr.style.opacity=.5;
-tip.innerHTML='<b>'+d+'</b>'+GRAF.reeksen.filter(r=>r.w[d]!==undefined)
-.map(r=>'<br>'+r.naam+': '+fmt(r.w[d])).join('');tip.style.display='block';
-tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px'});
-hv.addEventListener('mouseleave',()=>{tip.style.display='none';kr.style.opacity=0});})();
-</script></body></html>
+</section></div></details>
+<p class="voet">Paper trading: er worden geen echte orders geplaatst. Crypto via Bitvavo, 60/40-mix via Yahoo Finance.</p>
+</main></body></html>

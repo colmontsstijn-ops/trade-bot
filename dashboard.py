@@ -9,7 +9,7 @@ import csv
 import html
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import config
 
@@ -69,6 +69,8 @@ def eur(x, teken=False):
 
 
 def pct(x):
+    if abs(x) < 0.0005:
+        return "0,0%"
     return f"{x:+.1%}".replace(".", ",")
 
 
@@ -198,6 +200,21 @@ def kaart(sleutel, titel, uitleg, st, punten, rijen):
 
 
 CSS = """
+.status{border-radius:12px;padding:10px 14px;margin:14px 0;font-size:14px;font-weight:550}
+.status.ok{background:color-mix(in srgb,var(--plus) 12%,var(--surface));color:var(--tekst)}
+.status.let{background:color-mix(in srgb,var(--mvrv) 22%,var(--surface));color:var(--tekst)}
+.held{display:flex;flex-direction:column;gap:2px}.held .groot{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}
+.rij{display:grid;grid-template-columns:1fr 92px auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--lijn)}
+.rij:last-child{border-bottom:0}.naam{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-width:0}
+.naam small{flex-basis:100%;color:var(--tekst2);font-size:12px;padding-left:18px}
+.spark{width:92px;height:30px;display:block}.bedrag{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bedrag small{display:block;font-size:12px;font-weight:500}
+.item{display:grid;grid-template-columns:46px 10px 1fr;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--lijn);font-size:14px}
+.item:last-child{border-bottom:0}.item .stip{margin-top:6px}.dag{color:var(--tekst2);font-variant-numeric:tabular-nums}
+.act{color:var(--tekst2);font-size:13px}
+details summary{cursor:pointer;list-style:none}details summary h2{display:inline}details summary::after{content:" ▾";color:var(--tekst2)}
+details[open] .raster2{margin-top:14px}details .kaart{border:1px solid var(--lijn)}
+
 :root{color-scheme:light;--bg:#f6f6f4;--surface:#fff;--tekst:#191919;--tekst2:#666;--lijn:#e6e6e3;
 --v2:#257de0;--v3:#f47230;--snel:#00b894;--uitbraak:#6a4ce2;--mvrv:#f2a600;--mix:#c2185b;--kansen:#7a6a00;--plus:#008a17;--min:#c73536}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111;--surface:#191919;--tekst:#efefef;
@@ -258,13 +275,143 @@ hv.addEventListener('mouseleave',()=>{tip.style.display='none';kr.style.opacity=
 """
 
 
+def waarde_van(st, punten):
+    """Waarde nu (met de koersen van nu als die er zijn)."""
+    if st is None:
+        return None
+    prijzen = dict(st.get("prijzen", {}))
+    prijzen.update({c: v for c, v in LIVE["prijzen"].items() if c in st["coins"]})
+    if not prijzen and punten:
+        return punten[-1]["waarde"]
+    return st["cash"] + sum(q * prijzen.get(c, 0) for c, q in st["coins"].items())
+
+
+def belegd(st, waarde):
+    if not st or not waarde:
+        return 0.0
+    return max(0.0, 1 - st["cash"] / waarde)
+
+
+def is_trade(r):
+    return r.get("actie") not in ("niets", "", None, "al gedraaid vandaag")
+
+
+def sparkline(pts, lo, hi, kleur):
+    W, H = 120, 34
+    if len(pts) < 2:
+        pts = pts * 2 if pts else [config.START_BEDRAG] * 2
+    X = lambda i: 2 + (W - 4) * i / (len(pts) - 1)
+    Y = lambda v: 3 + (H - 6) * (1 - (v - lo) / (hi - lo))
+    pad = " ".join(f"{'M' if i == 0 else 'L'}{X(i):.1f},{Y(v):.1f}" for i, v in enumerate(pts))
+    ys = Y(config.START_BEDRAG)
+    return (f'<svg viewBox="0 0 {W} {H}" class="spark" aria-hidden="true">'
+            f'<line x1="0" x2="{W}" y1="{ys:.1f}" y2="{ys:.1f}" class="start"/>'
+            f'<path d="{pad}" class="lijn" style="stroke:var({kleur})"/>'
+            f'<circle cx="{X(len(pts) - 1):.1f}" cy="{Y(pts[-1]):.1f}" r="3" class="punt" style="fill:var({kleur})"/></svg>')
+
+
+def overzicht(data):
+    rijen, reeksen = [], {}
+    for k, t, u, _ in VERSIES:
+        st, punten, alle = data[k]
+        w = waarde_van(st, punten)
+        if w is None:
+            continue
+        op = st.get("opgenomen", 0.0)
+        res = w + op - config.START_BEDRAG
+        pts = [r["waarde"] for r in punten][-30:] + [w]
+        reeksen[k] = pts
+        trades = [r for r in alle if is_trade(r)]
+        laatste = ("laatste trade " + trades[-1]["dag"][8:10] + "-" + trades[-1]["dag"][5:7]) if trades else "nog geen trades"
+        rijen.append((res, k, t, w, pts, belegd(st, w), laatste))
+    alle_w = [v for _, _, _, _, pts, _, _ in rijen for v in pts] + [config.START_BEDRAG]
+    lo, hi = min(alle_w), max(alle_w)
+    m = max((hi - lo) * 0.1, config.START_BEDRAG * 0.005)
+    lo, hi = lo - m, hi + m
+    rijen.sort(key=lambda r: -r[0])
+    html_r = []
+    for res, k, t, w, pts, inv, laatste in rijen:
+        kl = "plus" if res > 0.005 else ("min" if res < -0.005 else "")
+        html_r.append(
+            f'<div class="rij"><div class="naam"><span class="stip" style="background:var(--{k})"></span>'
+            f'<b>{t}</b><small>{inv:.0%} belegd · {laatste}</small></div>'
+            f'{sparkline(pts, lo, hi, f"--{k}")}'
+            f'<div class="r bedrag">{eur(w)}<small class="{kl}">{pct(res / config.START_BEDRAG)}</small></div></div>')
+    totaal_start = config.START_BEDRAG * len(rijen)
+    totaal = sum(r[0] for r in rijen) + totaal_start
+    tres = totaal - totaal_start
+    return totaal, tres, totaal_start, "".join(html_r)
+
+
+def tijdlijn(data, dagen=14):
+    grens = (datetime.now() - timedelta(days=dagen)).strftime("%Y-%m-%d")
+    items = []
+    for k, t, _, _ in VERSIES:
+        for r in data[k][2]:
+            if is_trade(r) and r["dag"] >= grens:
+                items.append((r["tijd"][:16], r["dag"], k, t, r["actie"]))
+    items.sort(reverse=True)
+    if not items:
+        return "<p class='leeg'>Geen aankopen of verkopen in de laatste twee weken.</p>"
+    out = []
+    for tijd, dag, k, t, actie in items[:20]:
+        regels = "<br>".join(html.escape(a.strip()) for a in actie.split(";"))
+        out.append(f'<div class="item"><span class="dag">{dag[8:10]}-{dag[5:7]}</span>'
+                   f'<span class="stip" style="background:var(--{k})"></span>'
+                   f'<div><b>{t}</b><br><span class="act">{regels}</span></div></div>')
+    return "".join(out)
+
+
+def markt(data):
+    v2 = data["v2"][0] or {}
+    kans = data["kansen"][0] or {}
+    dag = v2.get("prijzen", {})
+    regels = []
+    for c in ("BTC", "ETH"):
+        nu = LIVE["prijzen"].get(c) or dag.get(c)
+        if not nu:
+            continue
+        ver = f' <small class="{"plus" if nu >= dag[c] else "min"}">{pct(nu / dag[c] - 1)} sinds slot</small>' \
+            if dag.get(c) and LIVE["prijzen"].get(c) else ""
+        regels.append(f"<div><span class='k'>{c}</span><span class='v'>{eur(nu)}{ver}</span></div>")
+    tr = v2.get("trend", {})
+    tot = v2.get("signalen_totaal", 16)
+    if tr:
+        op = sum(tr.values())
+        trend = (f"Trend: {op} van {tot * len(tr)} signalen op stijgen. "
+                 + ("De trendbots wachten in cash." if op == 0 else "De trendbots zitten (deels) in de markt."))
+    else:
+        trend = ""
+    kanstekst = html.escape(kans.get("uitleg_signalen", ""))
+    return (f'<div class="cijfers">{"".join(regels)}</div>'
+            f'<p class="voet">{trend}</p><p class="voet">Kansen-jager: {kanstekst}</p>')
+
+
+def status(data):
+    vandaag = datetime.now().date()
+    problemen = []
+    for k, t, _, _ in VERSIES:
+        st = data[k][0]
+        if not st or not st.get("laatste_dag"):
+            problemen.append(f"{t} is nog niet gestart")
+            continue
+        oud = (vandaag - datetime.strptime(st["laatste_dag"][:10], "%Y-%m-%d").date()).days
+        if oud > (4 if k == "mix" else 2):
+            problemen.append(f"{t} niet bijgewerkt sinds {st['laatste_dag']}")
+    if not LIVE["tijd"]:
+        problemen.append("geen koersen van het laatste uur")
+    if problemen:
+        return '<div class="status let">⚠️ ' + html.escape("; ".join(problemen)) + "</div>"
+    return ('<div class="status ok">✓ Alles draait · koersen van ' + LIVE["tijd"][11:]
+            + " · volgende controle binnen het uur</div>")
+
+
 def main():
     data = {k: lees(a) for k, _, _, a in VERSIES}
-    reeksen = [(t, f"--{k}", [(r["dag"], r["waarde"]) for r in data[k][1]]) for k, t, _, _ in VERSIES]
     kaarten = "".join(kaart(k, t, u, data[k][0], data[k][1], data[k][2]) for k, t, u, _ in VERSIES)
-    nu = datetime.now().strftime("%d-%m-%Y %H:%M")
-    live_tekst = (f" · koersen van {LIVE['tijd'][11:]} (de dagelijkse bots beslissen één keer per dag)"
-                  if LIVE["tijd"] else "")
+    nu = datetime.now().strftime("%d-%m %H:%M")
+    totaal, tres, tstart, rijen = overzicht(data)
+    kl = "plus" if tres > 0.005 else ("min" if tres < -0.005 else "")
     pagina = f"""<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8">
 <meta http-equiv="refresh" content="300">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tradebot</title>
@@ -274,13 +421,18 @@ def main():
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icoon.png"><link rel="icon" href="icoon.png"><link rel="manifest" href="manifest.json">
 <style>{CSS}</style></head><body><main>
-<header><h1>Tradebot</h1><p>Bijgewerkt op {nu} · startbedrag {eur(config.START_BEDRAG)} per versie{live_tekst}</p></header>
-<div class="banner">Paper trading: dit is nep-geld op echte koersen (Bitvavo voor crypto, Yahoo Finance voor de 60/40-mix). Er worden geen echte orders geplaatst.</div>
-<div class="blok"><h2>Waarde per dag</h2>
-<div class="legende">{''.join(f'<span style="--c:var(--{k})">{t}</span>' for k, t, _, _ in VERSIES)}</div>
-{grafiek(reeksen)}</div>
-<div class="raster2">{kaarten}</div>
-</main><div id="tip"></div><script>{JS}</script></body></html>"""
+<header><h1>Tradebot</h1><p>Nep-geld op echte koersen · bijgewerkt {nu}</p></header>
+{status(data)}
+<div class="blok held"><span class="k">Alle {len(VERSIES)} bots samen</span>
+<span class="groot">{eur(totaal)}</span>
+<span class="{kl}">{eur(tres, True)} ({pct(tres / tstart)}) sinds de start met {eur(tstart)}</span></div>
+<div class="blok"><h2>Stand per bot</h2><p class="sub">Waarde nu en verloop van de laatste 30 dagen (stippellijn = start {eur(config.START_BEDRAG)})</p>
+{rijen}</div>
+<div class="blok"><h2>Markt nu</h2>{markt(data)}</div>
+<div class="blok"><h2>Aankopen en verkopen</h2><p class="sub">Laatste twee weken, nieuwste eerst</p>{tijdlijn(data)}</div>
+<details class="blok"><summary><h2>Details per bot</h2></summary><div class="raster2">{kaarten}</div></details>
+<p class="voet">Paper trading: er worden geen echte orders geplaatst. Crypto via Bitvavo, 60/40-mix via Yahoo Finance.</p>
+</main></body></html>"""
     with open(UIT, "w", encoding="utf-8") as f:
         f.write(pagina)
     print(f"Dashboard gemaakt: {UIT}")
