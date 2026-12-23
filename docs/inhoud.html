@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tradebot</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tradebot"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icoon.png"><link rel="icon" href="icoon.png"><link rel="manifest" href="manifest.json">
+<style>
+.status{border-radius:12px;padding:10px 14px;margin:14px 0;font-size:14px;font-weight:550}
+.status.ok{background:color-mix(in srgb,var(--plus) 12%,var(--surface));color:var(--tekst)}
+.status.let{background:color-mix(in srgb,var(--mvrv) 22%,var(--surface));color:var(--tekst)}
+.held{display:flex;flex-direction:column;gap:2px}.held .groot{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}
+.rij{display:grid;grid-template-columns:1fr 92px auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--lijn)}
+.rij:last-child{border-bottom:0}.naam{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-width:0}
+.naam small{flex-basis:100%;color:var(--tekst2);font-size:12px;padding-left:18px}
+.spark{width:92px;height:30px;display:block}.bedrag{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bedrag small{display:block;font-size:12px;font-weight:500}
+.item{display:grid;grid-template-columns:46px 10px 1fr;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--lijn);font-size:14px}
+.item:last-child{border-bottom:0}.item .stip{margin-top:6px}.dag{color:var(--tekst2);font-variant-numeric:tabular-nums}
+.act{color:var(--tekst2);font-size:13px}
+details summary{cursor:pointer;list-style:none}details summary h2{display:inline}details summary::after{content:" ▾";color:var(--tekst2)}
+details[open] .raster2{margin-top:14px}details .kaart{border:1px solid var(--lijn)}
+
+:root{color-scheme:light;--bg:#f6f6f4;--surface:#fff;--tekst:#191919;--tekst2:#666;--lijn:#e6e6e3;
+--v2:#257de0;--v3:#f47230;--snel:#00b894;--uitbraak:#6a4ce2;--mvrv:#f2a600;--mix:#c2185b;--kansen:#7a6a00;--plus:#008a17;--min:#c73536}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111;--surface:#191919;--tekst:#efefef;
+--tekst2:#9c9c9c;--lijn:#2c2c2c;--v2:#338ced;--v3:#e76624;--snel:#00a888;--uitbraak:#9887ef;--mvrv:#d28e05;--mix:#e05a8e;--kansen:#b9a22a;--plus:#0aac23;--min:#eb6263}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tekst);
+font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 14px 48px}
+@media(min-width:700px){main{padding:28px 20px 48px}}
+table{display:table}.kaart{overflow-x:auto}
+header h1{font-size:26px;margin:0}header p{margin:4px 0 0;color:var(--tekst2)}
+.banner{margin:16px 0 20px;padding:10px 14px;border-radius:10px;background:var(--surface);
+border:1px solid var(--lijn);color:var(--tekst2);font-size:14px}
+.blok{background:var(--surface);border:1px solid var(--lijn);border-radius:14px;padding:18px 20px;margin-bottom:20px}
+.blok h2{margin:0 0 2px;font-size:17px}
+.legende{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--tekst2);margin:4px 0 8px}
+.legende span{white-space:nowrap}.legende span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;
+margin-right:6px;vertical-align:middle;background:var(--c)}
+.grafiek{width:100%;height:auto;display:block}
+.raster{stroke:var(--lijn);stroke-width:1}.start{stroke:var(--tekst2);stroke-dasharray:4 4;stroke-width:1;opacity:.6}
+.as{fill:var(--tekst2);font-size:11px}.label{fill:var(--tekst);font-size:12px;font-weight:600}
+.lijn{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.punt{stroke:var(--surface);stroke-width:2}.kruis{stroke:var(--tekst2);stroke-width:1;opacity:0}
+#tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--lijn);
+border-radius:8px;padding:6px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none}
+.raster2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:20px}
+.kaart{background:var(--surface);border:1px solid var(--lijn);border-radius:14px;padding:18px 20px}
+.kop{display:flex;align-items:center;gap:8px}.kop h2{margin:0;font-size:18px}
+.stip{width:10px;height:10px;border-radius:50%}
+.sub{margin:2px 0 14px;color:var(--tekst2);font-size:14px}
+.cijfers{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-bottom:8px}
+.cijfers div{background:var(--bg);border-radius:10px;padding:8px 10px;min-width:0}
+.k{display:block;font-size:12px;color:var(--tekst2)}.v{display:block;font-size:16px;font-weight:650;white-space:nowrap}
+.v small{display:block;font-size:12px;font-weight:500}.plus{color:var(--plus)}.min{color:var(--min)}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--tekst2);margin:18px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--tekst2);text-align:left;font-size:12px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--lijn)}.r{text-align:right;font-variant-numeric:tabular-nums}
+.trades td:first-child{white-space:nowrap;color:var(--tekst2);width:96px;vertical-align:top}
+.leeg{color:var(--tekst2)}
+.sigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px;font-size:13px}
+.sig{display:grid;grid-template-columns:44px 1fr 36px;align-items:center;gap:6px}
+.balk{height:6px;background:var(--lijn);border-radius:3px;overflow:hidden}
+.balk i{display:block;height:100%;background:var(--tekst2);border-radius:3px}.voet{font-size:12px;color:var(--tekst2);margin:12px 0 0}
+</style></head><body><main>
+<header><h1>Tradebot</h1><p>Nep-geld op echte koersen · bijgewerkt 23-12 19:51</p></header>
+<div class="status ok">✓ Alles draait · koersen van 20:47 · volgende controle binnen het uur</div>
+<div class="blok held"><span class="k">Alle 7 bots samen</span>
+<span class="groot">€ 7.004,99</span>
+<span class="plus">€ +4,99 (+0,1%) sinds de start met € 7.000,00</span></div>
+<div class="blok"><h2>Stand per bot</h2><p class="sub">Waarde nu en verloop van de laatste 30 dagen (stippellijn = start € 1.000,00)</p>
+<div class="rij"><div class="naam"><span class="stip" style="background:var(--mix)"></span><b>60/40-mix</b><small>100% belegd · laatste trade 17-12</small></div><svg viewBox="0 0 120 34" class="spark" aria-hidden="true"><line x1="0" x2="120" y1="18.0" y2="18.0" class="start"/><path d="M2.0,23.4 L40.7,17.6 L79.3,10.6 L118.0,10.6" class="lijn" style="stroke:var(--mix)"/><circle cx="118.0" cy="10.6" r="3" class="punt" style="fill:var(--mix)"/></svg><div class="r bedrag">€ 1.004,85<small class="plus">+0,5%</small></div></div><div class="rij"><div class="naam"><span class="stip" style="background:var(--snel)"></span><b>Middelsnel</b><small>22% belegd · laatste trade 22-12</small></div><svg viewBox="0 0 120 34" class="spark" aria-hidden="true"><line x1="0" x2="120" y1="18.0" y2="18.0" class="start"/><path d="M2.0,18.0 L11.7,18.0 L21.3,18.0 L31.0,18.0 L40.7,18.0 L50.3,18.0 L60.0,18.0 L69.7,18.0 L79.3,18.0 L89.0,18.0 L98.7,18.5 L108.3,12.4 L118.0,17.8" class="lijn" style="stroke:var(--snel)"/><circle cx="118.0" cy="17.8" r="3" class="punt" style="fill:var(--snel)"/></svg><div class="r bedrag">€ 1.000,14<small class="plus">0,0%</small></div></div><div class="rij"><div class="naam"><span class="stip" style="background:var(--v2)"></span><b>Versie 2</b><small>0% belegd · nog geen trades</small></div><svg viewBox="0 0 120 34" class="spark" aria-hidden="true"><line x1="0" x2="120" y1="18.0" y2="18.0" class="start"/><path d="M2.0,18.0 L9.7,18.0 L17.5,18.0 L25.2,18.0 L32.9,18.0 L40.7,18.0 L48.4,18.0 L56.1,18.0 L63.9,18.0 L71.6,18.0 L79.3,18.0 L87.1,18.0 L94.8,18.0 L102.5,18.0 L110.3,18.0 L118.0,18.0" class="lijn" style="stroke:var(--v2)"/><circle cx="118.0" cy="18.0" r="3" class="punt" style="fill:var(--v2)"/></svg><div class="r bedrag">€ 1.000,00<small class="">0,0%</small></div></div><div class="rij"><div class="naam"><span class="stip" style="background:var(--v3)"></span><b>Variant 3</b><small>0% belegd · nog geen trades</small></div><svg viewBox="0 0 120 34" class="spark" aria-hidden="true"><line x1="0" x2="120" y1="18.0" y2="18.0" class="start"/><path d="M2.0,18.0 L9.7,18.0 L17.5,18.0 L25.2,18.0 L32.9,18.0 L40.7,18.0 L48.4,18.0 L56.1,18.0 L63.9,18.0 L71.6,18.0 L79.3,18.0 L87.1,18.0 L94.8,18.0 L102.5,18.0 L110.3,18.0 L118.0,18.0" class="lijn" style="stroke:var(--v3)"/><circle cx="118.0" cy="18.0" r="3" class="punt" style="fill:var(--v3)"/></svg><div class="r bedrag">€ 1.000,00<small class="">0,0%</small></div></div><div class="rij"><div class="naam"><span class="stip" style="background:var(--uitbraak)"></span><b>Uitbraak</b><small>0% belegd · nog geen trades</small></div><svg viewBox="0 0 120 34" class="spark" aria-hidden="true"><line x1="0" x2="120" y1="18.0" y2="18.0" class="start"/><path d="M2.0,18.0 L12.5,18.0 L23.1,18.0 L33.6,18.0 L44.2,18.0 L54.7,18.0 L65.3,18.0 L75.8,18.0 L86.4,18.0 L96.9,18.0 L107.5,18.0 L118.0,18.0" class="lijn" style="stroke:var(--uitbraak)"/><circle cx="118.0" cy="18.0" r="3" class="punt" style="fill:var(--uitbraak)"/></svg><div class="r bedrag">€ 1.000,00<small class="">0,0%</small></div></div><div class="rij"><div class="naam"><span class="stip" style="background:var(--mvrv)"></span><b>MVRV-filter</b><small>0% belegd · nog geen trades</small></div><svg viewBox="0 0 120 34" class="spark" aria-hidden="true"><line x1="0" x2="120" y1="18.0" y2="18.0" class="start"/><path d="M2.0,18.0 L12.5,18.0 L23.1,18.0 L33.6,18.0 L44.2,18.0 L54.7,18.0 L65.3,18.0 L75.8,18.0 L86.4,18.0 L96.9,18.0 L107.5,18.0 L118.0,18.0" class="lijn" style="stroke:var(--mvrv)"/><circle cx="118.0" cy="18.0" r="3" class="punt" style="fill:var(--mvrv)"/></svg><div class="r bedrag">€ 1.000,00<small class="">0,0%</small></div></div><div class="rij"><div class="naam"><span class="stip" style="background:var(--kansen)"></span><b>Kansen-jager</b><small>0% belegd · nog geen trades</small></div><svg viewBox="0 0 120 34" class="spark" aria-hidden="true"><line x1="0" x2="120" y1="18.0" y2="18.0" class="start"/><path d="M2.0,18.0 L118.0,18.0" class="lijn" style="stroke:var(--kansen)"/><circle cx="118.0" cy="18.0" r="3" class="punt" style="fill:var(--kansen)"/></svg><div class="r bedrag">€ 1.000,00<small class="">0,0%</small></div></div></div>
+<div class="blok"><h2>Markt nu</h2><div class="cijfers"><div><span class='k'>BTC</span><span class='v'>€ 44.120,00 <small class="min">-1,6% sinds slot</small></span></div><div><span class='k'>ETH</span><span class='v'>€ 1.420,54 <small class="min">-1,6% sinds slot</small></span></div></div><p class="voet">Trend: 0 van 32 signalen op stijgen. De trendbots wachten in cash.</p><p class="voet">Kansen-jager: Onder de top van de laatste 90 uur: BTC -3.5%, ETH -3.5%. Hij koopt vanaf -10%.</p></div>
+<div class="blok"><h2>Aankopen en verkopen</h2><p class="sub">Laatste twee weken, nieuwste eerst</p><div class="item"><span class="dag">22-12</span><span class="stip" style="background:var(--snel)"></span><div><b>Middelsnel</b><br><span class="act">KOOP BTC 0.002486 @ 44825.00</span></div></div><div class="item"><span class="dag">21-12</span><span class="stip" style="background:var(--snel)"></span><div><b>Middelsnel</b><br><span class="act">KOOP ETH 0.079262 @ 1388.27</span></div></div><div class="item"><span class="dag">17-12</span><span class="stip" style="background:var(--mix)"></span><div><b>60/40-mix</b><br><span class="act">KOOP GOUD 3.6105 @ 110.40<br>KOOP IWDA 4.6813 @ 127.72</span></div></div></div>
+<details class="blok"><summary><h2>Details per bot</h2></summary><div class="raster2">
+<section class="kaart">
+  <div class="kop"><span class="stip" style="background:var(--v2)"></span><h2>Versie 2</h2></div>
+  <p class="sub">BTC 70% / ETH 30%</p>
+  <div class="cijfers">
+    <div><span class="k">Waarde nu</span><span class="v">€ 1.000,00</span></div>
+    <div><span class="k">Resultaat</span><span class="v plus">€ +0,00
+      <small>0,0%</small></span></div>
+    <div><span class="k">Winst opgenomen</span><span class="v">€ 0,00</span></div>
+  </div>
+  <h3>Wat de bot nu bezit</h3>
+  <table><thead><tr><th>Coin</th><th class='r'>Aantal</th><th class='r'>Waarde</th>
+    <th class='r'>Deel</th><th class='r'>Doel</th></tr></thead><tbody><tr><td>Cash</td><td></td><td class='r'>€ 1.000,00</td><td class='r'>100%</td><td></td></tr></tbody></table>
+  <h3>Trendsignalen op stijgen</h3>
+  <div class='sigs'><div class='sig'><span>BTC</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/16</span></div><div class='sig'><span>ETH</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/16</span></div></div><p class='voet'>Alle signalen staan op dalen: de bot wacht in cash tot de trend keert.</p>
+  <h3>Laatste trades</h3>
+  <table class="trades"><tbody><tr><td colspan=2 class='leeg'>Nog geen trades.</td></tr></tbody></table>
+  <p class="voet">Laatste beslissing (koersdag): 2026-12-22</p>
+</section>
+<section class="kaart">
+  <div class="kop"><span class="stip" style="background:var(--v3)"></span><h2>Variant 3</h2></div>
+  <p class="sub">Elke week de 3 sterkste coins</p>
+  <div class="cijfers">
+    <div><span class="k">Waarde nu</span><span class="v">€ 1.000,00</span></div>
+    <div><span class="k">Resultaat</span><span class="v plus">€ +0,00
+      <small>0,0%</small></span></div>
+    <div><span class="k">Winst opgenomen</span><span class="v">€ 0,00</span></div>
+  </div>
+  <h3>Wat de bot nu bezit</h3>
+  <table><thead><tr><th>Coin</th><th class='r'>Aantal</th><th class='r'>Waarde</th>
+    <th class='r'>Deel</th><th class='r'>Doel</th></tr></thead><tbody><tr><td>Cash</td><td></td><td class='r'>€ 1.000,00</td><td class='r'>100%</td><td></td></tr></tbody></table>
+  <h3>Trendsignalen op stijgen</h3>
+  <div class='sigs'><div class='sig'><span>LTC</span><span class='balk'><i style='width:6%'></i></span><span class='r'>1/16</span></div><div class='sig'><span>BTC</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/16</span></div><div class='sig'><span>ETH</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/16</span></div><div class='sig'><span>XRP</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/16</span></div><div class='sig'><span>BNB</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/16</span></div><div class='sig'><span>ADA</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/16</span></div><div class='sig'><span>DOGE</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/16</span></div><div class='sig'><span>TRX</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/16</span></div><div class='sig'><span>LINK</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/16</span></div><div class='sig'><span>BCH</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/16</span></div><div class='sig'><span>XLM</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/16</span></div><div class='sig'><span>DOT</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/16</span></div></div><p class='voet'>Hoe meer signalen op stijgen, hoe meer de bot in die coin stopt.</p>
+  <h3>Laatste trades</h3>
+  <table class="trades"><tbody><tr><td colspan=2 class='leeg'>Nog geen trades.</td></tr></tbody></table>
+  <p class="voet">Laatste beslissing (koersdag): 2026-12-22</p>
+</section>
+<section class="kaart">
+  <div class="kop"><span class="stip" style="background:var(--snel)"></span><h2>Middelsnel</h2></div>
+  <p class="sub">Als versie 2, maar kortere trends (3 tot 50 dagen)</p>
+  <div class="cijfers">
+    <div><span class="k">Waarde nu</span><span class="v">€ 1.000,14</span></div>
+    <div><span class="k">Resultaat</span><span class="v plus">€ +0,14
+      <small>0,0%</small></span></div>
+    <div><span class="k">Winst opgenomen</span><span class="v">€ 0,00</span></div>
+  </div>
+  <h3>Wat de bot nu bezit</h3>
+  <table><thead><tr><th>Coin</th><th class='r'>Aantal</th><th class='r'>Waarde</th>
+    <th class='r'>Deel</th><th class='r'>Doel</th></tr></thead><tbody><tr><td>ETH</td><td class='r'>0.079262</td><td class='r'>€ 112,59</td><td class='r'>11%</td><td class='r'>14%</td></tr><tr><td>BTC</td><td class='r'>0.002486</td><td class='r'>€ 109,68</td><td class='r'>11%</td><td class='r'>11%</td></tr><tr><td>Cash</td><td></td><td class='r'>€ 777,87</td><td class='r'>78%</td><td></td></tr></tbody></table>
+  <h3>Trendsignalen op stijgen</h3>
+  <div class='sigs'><div class='sig'><span>ETH</span><span class='balk'><i style='width:56%'></i></span><span class='r'>5/9</span></div><div class='sig'><span>BTC</span><span class='balk'><i style='width:22%'></i></span><span class='r'>2/9</span></div></div><p class='voet'>Hoe meer signalen op stijgen, hoe meer de bot in die coin stopt.</p>
+  <h3>Laatste trades</h3>
+  <table class="trades"><tbody><tr><td>2026-12-22</td><td>KOOP BTC 0.002486 @ 44825.00</td></tr><tr><td>2026-12-21</td><td>KOOP ETH 0.079262 @ 1388.27</td></tr></tbody></table>
+  <p class="voet">Laatste beslissing (koersdag): 2026-12-22 · waarde met koersen van 20:47</p>
+</section>
+<section class="kaart">
+  <div class="kop"><span class="stip" style="background:var(--uitbraak)"></span><h2>Uitbraak</h2></div>
+  <p class="sub">BTC/ETH kopen bij een nieuwe top, verkopen bij een nieuwe bodem</p>
+  <div class="cijfers">
+    <div><span class="k">Waarde nu</span><span class="v">€ 1.000,00</span></div>
+    <div><span class="k">Resultaat</span><span class="v plus">€ +0,00
+      <small>0,0%</small></span></div>
+    <div><span class="k">Winst opgenomen</span><span class="v">€ 0,00</span></div>
+  </div>
+  <h3>Wat de bot nu bezit</h3>
+  <table><thead><tr><th>Coin</th><th class='r'>Aantal</th><th class='r'>Waarde</th>
+    <th class='r'>Deel</th><th class='r'>Doel</th></tr></thead><tbody><tr><td>Cash</td><td></td><td class='r'>€ 1.000,00</td><td class='r'>100%</td><td></td></tr></tbody></table>
+  <h3>Trendsignalen op stijgen</h3>
+  <div class='sigs'><div class='sig'><span>BTC</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/9</span></div><div class='sig'><span>ETH</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/9</span></div></div><p class='voet'>Alle signalen staan op dalen: de bot wacht in cash tot de trend keert.</p>
+  <h3>Laatste trades</h3>
+  <table class="trades"><tbody><tr><td colspan=2 class='leeg'>Nog geen trades.</td></tr></tbody></table>
+  <p class="voet">Laatste beslissing (koersdag): 2026-12-22</p>
+</section>
+<section class="kaart">
+  <div class="kop"><span class="stip" style="background:var(--mvrv)"></span><h2>MVRV-filter</h2></div>
+  <p class="sub">BTC/ETH in de markt als de MVRV boven zijn gemiddelde ligt</p>
+  <div class="cijfers">
+    <div><span class="k">Waarde nu</span><span class="v">€ 1.000,00</span></div>
+    <div><span class="k">Resultaat</span><span class="v plus">€ +0,00
+      <small>0,0%</small></span></div>
+    <div><span class="k">Winst opgenomen</span><span class="v">€ 0,00</span></div>
+  </div>
+  <h3>Wat de bot nu bezit</h3>
+  <table><thead><tr><th>Coin</th><th class='r'>Aantal</th><th class='r'>Waarde</th>
+    <th class='r'>Deel</th><th class='r'>Doel</th></tr></thead><tbody><tr><td>Cash</td><td></td><td class='r'>€ 1.000,00</td><td class='r'>100%</td><td></td></tr></tbody></table>
+  <h3>Trendsignalen op stijgen</h3>
+  <div class='sigs'><div class='sig'><span>ETH</span><span class='balk'><i style='width:17%'></i></span><span class='r'>1/6</span></div><div class='sig'><span>BTC</span><span class='balk'><i style='width:0%'></i></span><span class='r'>0/6</span></div></div><p class='voet'>Hoe meer signalen op stijgen, hoe meer de bot in die coin stopt.</p>
+  <h3>Laatste trades</h3>
+  <table class="trades"><tbody><tr><td colspan=2 class='leeg'>Nog geen trades.</td></tr></tbody></table>
+  <p class="voet">Laatste beslissing (koersdag): 2026-12-22</p>
+</section>
+<section class="kaart">
+  <div class="kop"><span class="stip" style="background:var(--mix)"></span><h2>60/40-mix</h2></div>
+  <p class="sub">60% wereldwijde aandelen-ETF, 40% goud (koersen van Yahoo Finance)</p>
+  <div class="cijfers">
+    <div><span class="k">Waarde nu</span><span class="v">€ 1.004,85</span></div>
+    <div><span class="k">Resultaat</span><span class="v plus">€ +4,85
+      <small>+0,5%</small></span></div>
+    <div><span class="k">Winst opgenomen</span><span class="v">€ 0,00</span></div>
+  </div>
+  <h3>Wat de bot nu bezit</h3>
+  <table><thead><tr><th>Coin</th><th class='r'>Aantal</th><th class='r'>Waarde</th>
+    <th class='r'>Deel</th><th class='r'>Doel</th></tr></thead><tbody><tr><td>IWDA</td><td class='r'>4.681334</td><td class='r'>€ 614,52</td><td class='r'>61%</td><td class='r'>60%</td></tr><tr><td>GOUD</td><td class='r'>3.610507</td><td class='r'>€ 390,33</td><td class='r'>39%</td><td class='r'>40%</td></tr><tr><td>Cash</td><td></td><td class='r'>€ 0,00</td><td class='r'>0%</td><td></td></tr></tbody></table>
+  <h3>Trendsignalen op stijgen</h3>
+  <p class='voet'>Geen trendregel: vaste verdeling 60% aandelen, 40% goud. Herschikt bij de eerste run van een nieuw jaar, of als een deel meer dan 10%-punt afwijkt.</p>
+  <h3>Laatste trades</h3>
+  <table class="trades"><tbody><tr><td>2026-12-17</td><td>KOOP GOUD 3.6105 @ 110.40<br>KOOP IWDA 4.6813 @ 127.72</td></tr></tbody></table>
+  <p class="voet">Laatste beslissing (koersdag): 2026-12-23 · waarde met koersen van 20:47</p>
+</section>
+<section class="kaart">
+  <div class="kop"><span class="stip" style="background:var(--kansen)"></span><h2>Kansen-jager</h2></div>
+  <p class="sub">Koopt BTC/ETH alleen na een plotse daling van 10% of meer (elk uur gecheckt)</p>
+  <div class="cijfers">
+    <div><span class="k">Waarde nu</span><span class="v">€ 1.000,00</span></div>
+    <div><span class="k">Resultaat</span><span class="v plus">€ +0,00
+      <small>0,0%</small></span></div>
+    <div><span class="k">Winst opgenomen</span><span class="v">€ 0,00</span></div>
+  </div>
+  <h3>Wat de bot nu bezit</h3>
+  <table><thead><tr><th>Coin</th><th class='r'>Aantal</th><th class='r'>Waarde</th>
+    <th class='r'>Deel</th><th class='r'>Doel</th></tr></thead><tbody><tr><td>Cash</td><td></td><td class='r'>€ 1.000,00</td><td class='r'>100%</td><td></td></tr></tbody></table>
+  <h3>Trendsignalen op stijgen</h3>
+  <p class='voet'>Onder de top van de laatste 90 uur: BTC -3.5%, ETH -3.5%. Hij koopt vanaf -10%.</p>
+  <h3>Laatste trades</h3>
+  <table class="trades"><tbody><tr><td colspan=2 class='leeg'>Nog geen trades.</td></tr></tbody></table>
+  <p class="voet">Laatste beslissing (koersdag): 2026-12-23</p>
+</section></div></details>
+<p class="voet">Paper trading: er worden geen echte orders geplaatst. Crypto via Bitvavo, 60/40-mix via Yahoo Finance.</p>
+</main><script>
+// Altijd de nieuwste versie laden (de iPhone-app houdt anders een oude kopie vast).
+const T0 = Date.now();
+function vers() {
+  if (location.protocol.startsWith('http')) {
+    location.replace(location.pathname.replace(/[^/]*$/, '') + 'inhoud.html?t=' + Date.now());
+  } else { location.reload(); }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - T0 > 60000) vers(); });
+setTimeout(vers, 300000);
+</script></body></html>

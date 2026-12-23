@@ -17,4 +17,4 @@ case "$UUR" in
 esac
 $PY live.py || echo "Live koersen overgeslagen."
 $PY dashboard.py
-mkdir -p docs && cp dashboard.html docs/index.html
+mkdir -p docs && cp dashboard.html docs/inhoud.html

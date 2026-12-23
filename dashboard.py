@@ -406,6 +406,19 @@ def status(data):
             + " · volgende controle binnen het uur</div>")
 
 
+VERS_JS = """
+// Altijd de nieuwste versie laden (de iPhone-app houdt anders een oude kopie vast).
+const T0 = Date.now();
+function vers() {
+  if (location.protocol.startsWith('http')) {
+    location.replace(location.pathname.replace(/[^/]*$/, '') + 'inhoud.html?t=' + Date.now());
+  } else { location.reload(); }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - T0 > 60000) vers(); });
+setTimeout(vers, 300000);
+"""
+
+
 def main():
     data = {k: lees(a) for k, _, _, a in VERSIES}
     kaarten = "".join(kaart(k, t, u, data[k][0], data[k][1], data[k][2]) for k, t, u, _ in VERSIES)
@@ -413,7 +426,6 @@ def main():
     totaal, tres, tstart, rijen = overzicht(data)
     kl = "plus" if tres > 0.005 else ("min" if tres < -0.005 else "")
     pagina = f"""<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8">
-<meta http-equiv="refresh" content="300">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tradebot</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tradebot"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -432,7 +444,7 @@ def main():
 <div class="blok"><h2>Aankopen en verkopen</h2><p class="sub">Laatste twee weken, nieuwste eerst</p>{tijdlijn(data)}</div>
 <details class="blok"><summary><h2>Details per bot</h2></summary><div class="raster2">{kaarten}</div></details>
 <p class="voet">Paper trading: er worden geen echte orders geplaatst. Crypto via Bitvavo, 60/40-mix via Yahoo Finance.</p>
-</main></body></html>"""
+</main><script>{VERS_JS}</script></body></html>"""
     with open(UIT, "w", encoding="utf-8") as f:
         f.write(pagina)
     print(f"Dashboard gemaakt: {UIT}")
