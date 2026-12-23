@@ -1,0 +1,18 @@
+{
+  "cash": 0.0,
+  "coins": {
+    "GOUD": 3.6105071964746673,
+    "IWDA": 4.681334123751024
+  },
+  "laatste_dag": "2026-12-23",
+  "prijzen": {
+    "IWDA": 131.27000427246094,
+    "GOUD": 108.11000061035156
+  },
+  "doel": {
+    "IWDA": 0.6,
+    "GOUD": 0.4
+  },
+  "bijgewerkt": "2026-12-23T19:25:34+00:00",
+  "uitleg_signalen": "Geen trendregel: vaste verdeling 60% aandelen, 40% goud. Herschikt bij de eerste run van een nieuw jaar, of als een deel meer dan 10%-punt afwijkt."
+}

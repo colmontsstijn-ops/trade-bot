@@ -1,0 +1,283 @@
+"""Maakt dashboard.html: een overzicht van beide nep-portefeuilles. Open het met een dubbelklik.
+
+Wordt automatisch gemaakt na elke dagelijkse run. Zelf maken:  python dashboard.py
+Alles staat in één bestand, zonder internet nodig.
+"""
+from __future__ import annotations
+
+import csv
+import html
+import json
+import os
+from datetime import datetime
+
+import config
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+UIT = os.path.join(HIER, "dashboard.html")
+VERSIES = [("v2", "Versie 2", "BTC 70% / ETH 30%", ""),
+           ("v3", "Variant 3", f"Elke week de {config.V3_AANTAL} sterkste coins", "_v3"),
+           ("snel", "Middelsnel", "Als versie 2, maar kortere trends (3 tot 50 dagen)", "_snel"),
+           ("uitbraak", "Uitbraak", "BTC/ETH kopen bij een nieuwe top, verkopen bij een nieuwe bodem",
+            "_uitbraak"),
+           ("mvrv", "MVRV-filter", "BTC/ETH in de markt als de MVRV boven zijn gemiddelde ligt", "_mvrv"),
+           ("mix", "60/40-mix", "60% wereldwijde aandelen-ETF, 40% goud (koersen van Yahoo Finance)", "_mix"),
+           ("kansen", "Kansen-jager", "Koopt BTC/ETH alleen na een plotse daling van 10% of meer (elk uur gecheckt)",
+            "_kansen")]
+
+
+def live():
+    """Koersen van nu (live.py, elk kwartier). Ouder dan 2 uur: niet gebruiken."""
+    pad = os.path.join(HIER, "live_prijzen.json")
+    try:
+        d = json.load(open(pad))
+        if (datetime.now() - datetime.strptime(d["tijd"], "%Y-%m-%d %H:%M")).total_seconds() < 7200:
+            return d
+    except (OSError, ValueError, KeyError):
+        pass
+    return {"tijd": None, "prijzen": {}}
+
+
+LIVE = live()
+
+
+def lees(achtervoegsel):
+    staat_pad = os.path.join(HIER, f"paper_staat{achtervoegsel}.json")
+    log_pad = os.path.join(HIER, f"paper_log{achtervoegsel}.csv")
+    st = json.load(open(staat_pad)) if os.path.exists(staat_pad) else None
+    rijen = []
+    if os.path.exists(log_pad):
+        with open(log_pad) as f:
+            for r in csv.DictReader(f):
+                if r.get("actie") == "al gedraaid vandaag":
+                    continue
+                try:
+                    r["waarde"] = float(r["waarde"])
+                except (ValueError, KeyError):
+                    continue
+                rijen.append(r)
+    # Eén punt per dag (de laatste run van die dag).
+    per_dag = {}
+    for r in rijen:
+        per_dag[r["dag"]] = r
+    return st, [per_dag[d] for d in sorted(per_dag)], rijen
+
+
+def eur(x, teken=False):
+    s = f"{x:+,.2f}" if teken else f"{x:,.2f}"
+    return "€ " + s.replace(",", " ").replace(".", ",").replace(" ", ".")
+
+
+def pct(x):
+    return f"{x:+.1%}".replace(".", ",")
+
+
+def grafiek(reeksen):
+    """SVG-lijngrafiek van de waarde per dag. reeksen: lijst (naam, kleurvar, [(dag, waarde)])."""
+    alle = [p for _, _, pts in reeksen for p in pts]
+    if not alle:
+        return '<p class="leeg">Nog geen gegevens. Na de eerste dagelijkse run verschijnt hier de grafiek.</p>'
+    dagen = sorted({d for d, _ in alle})
+    if len(dagen) == 1:
+        dagen = dagen * 2
+    W, H, L, R, T, B = 760, 280, 56, 118, 16, 30
+    vals = [v for _, v in alle] + [config.START_BEDRAG]
+    lo, hi = min(vals), max(vals)
+    marge = max((hi - lo) * 0.15, config.START_BEDRAG * 0.02)
+    lo, hi = lo - marge, hi + marge
+    xi = {d: i for i, d in enumerate(sorted(set(dagen)))}
+    n = max(len(xi) - 1, 1)
+    X = lambda d: L + (W - L - R) * xi[d] / n
+    Y = lambda v: T + (H - T - B) * (1 - (v - lo) / (hi - lo))
+    out = [f'<svg viewBox="0 0 {W} {H}" class="grafiek" role="img" '
+           f'aria-label="Waarde van de nep-portefeuilles per dag">']
+    # raster en as
+    for i in range(5):
+        v = lo + (hi - lo) * i / 4
+        y = Y(v)
+        out.append(f'<line x1="{L}" x2="{W - R}" y1="{y:.1f}" y2="{y:.1f}" class="raster"/>')
+        out.append(f'<text x="{L - 8}" y="{y + 4:.1f}" class="as" text-anchor="end">{v:,.0f}</text>')
+    ys = Y(config.START_BEDRAG)
+    out.append(f'<line x1="{L}" x2="{W - R}" y1="{ys:.1f}" y2="{ys:.1f}" class="start"/>')
+    out.append(f'<text x="{L + 4}" y="{ys - 5:.1f}" class="as">start</text>')
+    sd = sorted(xi)
+    for d in {sd[0], sd[len(sd) // 2], sd[-1]}:
+        out.append(f'<text x="{X(d):.1f}" y="{H - 8}" class="as" text-anchor="middle">{d[5:]}</text>')
+    # lijnen + eindlabels
+    eindes = []
+    for naam, kleur, pts in reeksen:
+        if not pts:
+            continue
+        pad = " ".join(f"{'M' if i == 0 else 'L'}{X(d):.1f},{Y(v):.1f}" for i, (d, v) in enumerate(pts))
+        out.append(f'<path d="{pad}" class="lijn" style="stroke:var({kleur})"/>')
+        d, v = pts[-1]
+        out.append(f'<circle cx="{X(d):.1f}" cy="{Y(v):.1f}" r="4" class="punt" style="fill:var({kleur})"/>')
+        eindes.append([Y(v), naam, v])
+    eindes.sort()
+    for i in range(1, len(eindes)):  # labels niet laten overlappen
+        if eindes[i][0] - eindes[i - 1][0] < 16:
+            eindes[i][0] = eindes[i - 1][0] + 16
+    for y, naam, v in eindes:
+        out.append(f'<text x="{W - R + 10}" y="{y + 4:.1f}" class="label">{html.escape(naam)} '
+                   f'{v:,.0f}</text>')
+    # hover-laag
+    out.append(f'<line id="kruis" x1="0" x2="0" y1="{T}" y2="{H - B}" class="kruis"/>')
+    out.append(f'<rect x="{L}" y="{T}" width="{W - L - R}" height="{H - T - B}" fill="transparent" '
+               f'id="hover"/>')
+    out.append("</svg>")
+    data = {"x": [X(d) for d in sd], "dagen": sd,
+            "reeksen": [{"naam": n_, "w": dict(p)} for n_, _, p in reeksen]}
+    out.append(f"<script>const GRAF={json.dumps(data)};</script>")
+    return "\n".join(out)
+
+
+def signalen(st):
+    if st.get("uitleg_signalen"):
+        return f"<p class='voet'>{html.escape(st['uitleg_signalen'])}</p>"
+    tr = st.get("trend")
+    if not tr:
+        return "<p class='leeg'>Verschijnt na de volgende run.</p>"
+    tot = st.get("signalen_totaal", 16)
+    rijen = "".join(
+        f"<div class='sig'><span>{c}</span><span class='balk'><i style='width:{n / tot:.0%}'></i></span>"
+        f"<span class='r'>{n}/{tot}</span></div>" for c, n in sorted(tr.items(), key=lambda x: -x[1]))
+    uitleg = ("Alle signalen staan op dalen: de bot wacht in cash tot de trend keert."
+              if max(tr.values()) == 0 else
+              "Hoe meer signalen op stijgen, hoe meer de bot in die coin stopt.")
+    return f"<div class='sigs'>{rijen}</div><p class='voet'>{uitleg}</p>"
+
+
+def kaart(sleutel, titel, uitleg, st, punten, rijen):
+    if st is None:
+        return (f'<section class="kaart"><h2>{titel}</h2><p class="sub">{uitleg}</p>'
+                f'<p class="leeg">Nog niet gestart.</p></section>')
+    prijzen = dict(st.get("prijzen", {}))
+    prijzen.update({c: v for c, v in LIVE["prijzen"].items() if c in st["coins"]})
+    waarde = st["cash"] + sum(q * prijzen.get(c, 0) for c, q in st["coins"].items())
+    if not prijzen and punten:
+        waarde = punten[-1]["waarde"]
+    opgenomen = st.get("opgenomen", 0.0)
+    resultaat = waarde + opgenomen - config.START_BEDRAG
+    klasse = "plus" if resultaat >= 0 else "min"
+    posities = []
+    for c, q in sorted(st["coins"].items(), key=lambda x: -x[1] * prijzen.get(x[0], 0)):
+        if q * prijzen.get(c, 0) < 0.01:
+            continue
+        w = q * prijzen.get(c, 0)
+        posities.append(f"<tr><td>{c}</td><td class='r'>{q:.6f}</td><td class='r'>{eur(w)}</td>"
+                        f"<td class='r'>{w / waarde:.0%}</td>"
+                        f"<td class='r'>{st.get('doel', {}).get(c, 0):.0%}</td></tr>")
+    posities.append(f"<tr><td>Cash</td><td></td><td class='r'>{eur(st['cash'])}</td>"
+                    f"<td class='r'>{st['cash'] / waarde:.0%}</td><td></td></tr>")
+    trades = [r for r in rijen if r["actie"] not in ("niets", "")][-12:][::-1]
+    trade_rijen = "".join(
+        f"<tr><td>{r['dag']}</td><td>{html.escape(r['actie']).replace('; ', '<br>')}</td></tr>"
+        for r in trades) or "<tr><td colspan=2 class='leeg'>Nog geen trades.</td></tr>"
+    laatst = st.get("laatste_dag") or "-"
+    koers_nu = f" · waarde met koersen van {LIVE['tijd'][11:]}" if LIVE["tijd"] and any(
+        c in LIVE["prijzen"] for c, q in st["coins"].items() if q) else ""
+    return f"""
+<section class="kaart">
+  <div class="kop"><span class="stip" style="background:var(--{sleutel})"></span><h2>{titel}</h2></div>
+  <p class="sub">{uitleg}</p>
+  <div class="cijfers">
+    <div><span class="k">Waarde nu</span><span class="v">{eur(waarde)}</span></div>
+    <div><span class="k">Resultaat</span><span class="v {klasse}">{eur(resultaat, True)}
+      <small>{pct(resultaat / config.START_BEDRAG)}</small></span></div>
+    <div><span class="k">Winst opgenomen</span><span class="v">{eur(opgenomen)}</span></div>
+  </div>
+  <h3>Wat de bot nu bezit</h3>
+  <table><thead><tr><th>Coin</th><th class='r'>Aantal</th><th class='r'>Waarde</th>
+    <th class='r'>Deel</th><th class='r'>Doel</th></tr></thead><tbody>{''.join(posities)}</tbody></table>
+  <h3>Trendsignalen op stijgen</h3>
+  {signalen(st)}
+  <h3>Laatste trades</h3>
+  <table class="trades"><tbody>{trade_rijen}</tbody></table>
+  <p class="voet">Laatste beslissing (koersdag): {laatst}{koers_nu}</p>
+</section>"""
+
+
+CSS = """
+:root{color-scheme:light;--bg:#f6f6f4;--surface:#fff;--tekst:#191919;--tekst2:#666;--lijn:#e6e6e3;
+--v2:#257de0;--v3:#f47230;--snel:#00b894;--uitbraak:#6a4ce2;--mvrv:#f2a600;--mix:#c2185b;--kansen:#7a6a00;--plus:#008a17;--min:#c73536}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111;--surface:#191919;--tekst:#efefef;
+--tekst2:#9c9c9c;--lijn:#2c2c2c;--v2:#338ced;--v3:#e76624;--snel:#00a888;--uitbraak:#9887ef;--mvrv:#d28e05;--mix:#e05a8e;--kansen:#b9a22a;--plus:#0aac23;--min:#eb6263}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tekst);
+font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
+header h1{font-size:26px;margin:0}header p{margin:4px 0 0;color:var(--tekst2)}
+.banner{margin:16px 0 20px;padding:10px 14px;border-radius:10px;background:var(--surface);
+border:1px solid var(--lijn);color:var(--tekst2);font-size:14px}
+.blok{background:var(--surface);border:1px solid var(--lijn);border-radius:14px;padding:18px 20px;margin-bottom:20px}
+.blok h2{margin:0 0 2px;font-size:17px}
+.legende{display:flex;gap:18px;font-size:13px;color:var(--tekst2);margin:4px 0 8px}
+.legende span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;
+margin-right:6px;vertical-align:middle;background:var(--c)}
+.grafiek{width:100%;height:auto;display:block}
+.raster{stroke:var(--lijn);stroke-width:1}.start{stroke:var(--tekst2);stroke-dasharray:4 4;stroke-width:1;opacity:.6}
+.as{fill:var(--tekst2);font-size:11px}.label{fill:var(--tekst);font-size:12px;font-weight:600}
+.lijn{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.punt{stroke:var(--surface);stroke-width:2}.kruis{stroke:var(--tekst2);stroke-width:1;opacity:0}
+#tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--lijn);
+border-radius:8px;padding:6px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none}
+.raster2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:20px}
+.kaart{background:var(--surface);border:1px solid var(--lijn);border-radius:14px;padding:18px 20px}
+.kop{display:flex;align-items:center;gap:8px}.kop h2{margin:0;font-size:18px}
+.stip{width:10px;height:10px;border-radius:50%}
+.sub{margin:2px 0 14px;color:var(--tekst2);font-size:14px}
+.cijfers{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-bottom:8px}
+.cijfers div{background:var(--bg);border-radius:10px;padding:8px 10px;min-width:0}
+.k{display:block;font-size:12px;color:var(--tekst2)}.v{display:block;font-size:16px;font-weight:650;white-space:nowrap}
+.v small{display:block;font-size:12px;font-weight:500}.plus{color:var(--plus)}.min{color:var(--min)}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--tekst2);margin:18px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--tekst2);text-align:left;font-size:12px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--lijn)}.r{text-align:right;font-variant-numeric:tabular-nums}
+.trades td:first-child{white-space:nowrap;color:var(--tekst2);width:96px;vertical-align:top}
+.leeg{color:var(--tekst2)}
+.sigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px;font-size:13px}
+.sig{display:grid;grid-template-columns:44px 1fr 36px;align-items:center;gap:6px}
+.balk{height:6px;background:var(--lijn);border-radius:3px;overflow:hidden}
+.balk i{display:block;height:100%;background:var(--tekst2);border-radius:3px}.voet{font-size:12px;color:var(--tekst2);margin:12px 0 0}
+"""
+
+JS = """
+(function(){if(typeof GRAF==='undefined')return;const svg=document.querySelector('.grafiek');
+const hv=document.getElementById('hover'),kr=document.getElementById('kruis'),tip=document.getElementById('tip');
+const fmt=v=>'€ '+v.toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
+hv.addEventListener('mousemove',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+const p=pt.matrixTransform(svg.getScreenCTM().inverse());let b=0;
+GRAF.x.forEach((x,i)=>{if(Math.abs(x-p.x)<Math.abs(GRAF.x[b]-p.x))b=i});
+const d=GRAF.dagen[b];kr.setAttribute('x1',GRAF.x[b]);kr.setAttribute('x2',GRAF.x[b]);kr.style.opacity=.5;
+tip.innerHTML='<b>'+d+'</b>'+GRAF.reeksen.filter(r=>r.w[d]!==undefined)
+.map(r=>'<br>'+r.naam+': '+fmt(r.w[d])).join('');tip.style.display='block';
+tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px'});
+hv.addEventListener('mouseleave',()=>{tip.style.display='none';kr.style.opacity=0});})();
+"""
+
+
+def main():
+    data = {k: lees(a) for k, _, _, a in VERSIES}
+    reeksen = [(t, f"--{k}", [(r["dag"], r["waarde"]) for r in data[k][1]]) for k, t, _, _ in VERSIES]
+    kaarten = "".join(kaart(k, t, u, data[k][0], data[k][1], data[k][2]) for k, t, u, _ in VERSIES)
+    nu = datetime.now().strftime("%d-%m-%Y %H:%M")
+    live_tekst = (f" · koersen van {LIVE['tijd'][11:]} (de dagelijkse bots beslissen één keer per dag)"
+                  if LIVE["tijd"] else "")
+    pagina = f"""<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8">
+<meta http-equiv="refresh" content="300">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Tradebot dashboard</title>
+<style>{CSS}</style></head><body><main>
+<header><h1>Tradebot</h1><p>Bijgewerkt op {nu} · startbedrag {eur(config.START_BEDRAG)} per versie{live_tekst}</p></header>
+<div class="banner">Paper trading: dit is nep-geld op echte koersen (Bitvavo voor crypto, Yahoo Finance voor de 60/40-mix). Er worden geen echte orders geplaatst.</div>
+<div class="blok"><h2>Waarde per dag</h2>
+<div class="legende">{''.join(f'<span style="--c:var(--{k})">{t}</span>' for k, t, _, _ in VERSIES)}</div>
+{grafiek(reeksen)}</div>
+<div class="raster2">{kaarten}</div>
+</main><div id="tip"></div><script>{JS}</script></body></html>"""
+    with open(UIT, "w", encoding="utf-8") as f:
+        f.write(pagina)
+    print(f"Dashboard gemaakt: {UIT}")
+
+
+if __name__ == "__main__":
+    main()
