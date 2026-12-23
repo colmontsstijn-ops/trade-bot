@@ -1,8 +1,8 @@
-"""Instellingen voor de bot. Waarden met GOK zijn aannames die Stijn nog kan aanpassen."""
+"""Instellingen voor de bot. Waarden met GOK zijn aannames die je nog kan aanpassen."""
 from __future__ import annotations
 
 
-START_BEDRAG = 1000.0       # startbedrag in euro (Stijn, 12 dec 2026)
+START_BEDRAG = 1000.0       # startbedrag in euro (12 dec 2026)
 FEE = 0.0025                # Bitvavo taker-fee bij klein volume (0,25%, gecheckt dec 2026)
 SLIPPAGE = 0.0005           # GOK: 0,05% prijsverschil bij uitvoeren
 
