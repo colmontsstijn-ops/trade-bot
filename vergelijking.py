@@ -17,7 +17,7 @@ import config
 HIER = os.path.dirname(os.path.abspath(__file__))
 UIT = os.path.join(HIER, "houden_start.json")
 ACHTERVOEGSEL = {"v2": "", "v3": "_v3", "snel": "_snel", "uitbraak": "_uitbraak", "mvrv": "_mvrv",
-                 "mix": "_mix", "kansen": "_kansen"}
+                 "mix": "_mix", "kansen": "_kansen", "dca": "_dca"}
 
 
 def eerste_rij(k):

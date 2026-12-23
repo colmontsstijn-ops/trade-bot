@@ -13,6 +13,7 @@ case "$UUR" in
       $PY paper.py $opt || echo "paper.py $opt overgeslagen."
     done
     $PY mix.py || echo "60/40-mix overgeslagen."
+    $PY dca.py || echo "Vast per week overgeslagen."
     ;;
 esac
 $PY live.py || echo "Live koersen overgeslagen."

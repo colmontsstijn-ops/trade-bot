@@ -23,7 +23,8 @@ VERSIES = [("v2", "Versie 2", "BTC 70% / ETH 30%", ""),
            ("mvrv", "MVRV-filter", "BTC/ETH in de markt als de MVRV boven zijn gemiddelde ligt", "_mvrv"),
            ("mix", "60/40-mix", "60% wereldwijde aandelen-ETF, 40% goud (koersen van Yahoo Finance)", "_mix"),
            ("kansen", "Kansen-jager", "Koopt BTC/ETH alleen na een plotse daling van 10% of meer (elk uur gecheckt)",
-            "_kansen")]
+            "_kansen"),
+           ("dca", "Vast per week", "Elke week € 50 bijkopen (70% BTC, 30% ETH), wat de markt ook doet", "_dca")]
 
 
 def live():
@@ -218,9 +219,9 @@ details summary{cursor:pointer;list-style:none}details summary h2{display:inline
 details[open] .raster2{margin-top:14px}details .kaart{border:1px solid var(--lijn)}
 
 :root{color-scheme:light;--bg:#f6f6f4;--surface:#fff;--tekst:#191919;--tekst2:#666;--lijn:#e6e6e3;
---v2:#257de0;--v3:#f47230;--snel:#00b894;--uitbraak:#6a4ce2;--mvrv:#f2a600;--mix:#c2185b;--kansen:#7a6a00;--plus:#008a17;--min:#c73536}
+--v2:#257de0;--v3:#f47230;--snel:#00b894;--uitbraak:#6a4ce2;--mvrv:#f2a600;--mix:#c2185b;--kansen:#7a6a00;--dca:#9c27b0;--plus:#008a17;--min:#c73536}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111;--surface:#191919;--tekst:#efefef;
---tekst2:#9c9c9c;--lijn:#2c2c2c;--v2:#338ced;--v3:#e76624;--snel:#00a888;--uitbraak:#9887ef;--mvrv:#d28e05;--mix:#e05a8e;--kansen:#b9a22a;--plus:#0aac23;--min:#eb6263}}
+--tekst2:#9c9c9c;--lijn:#2c2c2c;--v2:#338ced;--v3:#e76624;--snel:#00a888;--uitbraak:#9887ef;--mvrv:#d28e05;--mix:#e05a8e;--kansen:#b9a22a;--dca:#c56ad6;--plus:#0aac23;--min:#eb6263}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tekst);
 font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 main{max-width:1080px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 14px 48px}

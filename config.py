@@ -62,4 +62,4 @@ HOUDEN = {"v2": {"BTC": 0.7, "ETH": 0.3}, "snel": {"BTC": 0.7, "ETH": 0.3},
           "uitbraak": {"BTC": 0.5, "ETH": 0.5}, "mvrv": {"BTC": 0.5, "ETH": 0.5},
           "kansen": {"BTC": 0.5, "ETH": 0.5},
           "v3": {c: 1 / len(V3_COINS) for c in V3_COINS},
-          "mix": {"IWDA": 0.6, "GOUD": 0.4}}
+          "mix": {"IWDA": 0.6, "GOUD": 0.4}, "dca": {"BTC": 0.7, "ETH": 0.3}}
