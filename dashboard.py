@@ -212,6 +212,8 @@ CSS = """
 .item{display:grid;grid-template-columns:46px 10px 1fr;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--lijn);font-size:14px}
 .item:last-child{border-bottom:0}.item .stip{margin-top:6px}.dag{color:var(--tekst2);font-variant-numeric:tabular-nums}
 .act{color:var(--tekst2);font-size:13px}
+.wrij{display:grid;grid-template-columns:10px 1fr auto 96px;gap:8px;align-items:center;padding:6px 0;font-size:14px;border-bottom:1px solid var(--lijn)}
+.wrij:last-child{border-bottom:0}.wrij .r{font-variant-numeric:tabular-nums}
 details summary{cursor:pointer;list-style:none}details summary h2{display:inline}details summary::after{content:" ▾";color:var(--tekst2)}
 details[open] .raster2{margin-top:14px}details .kaart{border:1px solid var(--lijn)}
 
@@ -415,6 +417,34 @@ def markt(data):
             f'<p class="voet">{trend}</p><p class="voet">Kansen-jager: {kanstekst}</p>')
 
 
+def weekoverzicht(data):
+    """Wat er de laatste 7 dagen veranderde: per bot de winst of het verlies, en het aantal trades."""
+    grens = (datetime.now() - timedelta(days=7)).strftime("%Y-%m-%d")
+    regels, tot_nu, tot_toen, n_tr = [], 0.0, 0.0, 0
+    for k, t, _, _ in VERSIES:
+        st, punten, alle = data[k]
+        w = waarde_van(st, punten)
+        if w is None:
+            continue
+        oud = [r["waarde"] for r in punten if r["dag"] <= grens]
+        toen = oud[-1] if oud else config.START_BEDRAG
+        n = sum(1 for r in alle if is_trade(r) and r["dag"] >= grens)
+        tot_nu, tot_toen, n_tr = tot_nu + w, tot_toen + toen, n_tr + n
+        regels.append((w - toen, k, t, n))
+    if not regels:
+        return ""
+    regels.sort(key=lambda r: -r[0])
+    verschil = tot_nu - tot_toen
+    kl = "plus" if verschil > 0.005 else ("min" if verschil < -0.005 else "")
+    rij = lambda d, k, t, n: (
+        f'<div class="wrij"><span class="stip" style="background:var(--{k})"></span><span>{t}</span>'
+        f'<span class="r act">{n} trade{"s" if n != 1 else ""}</span>'
+        f'<span class="r {"plus" if d > 0.005 else ("min" if d < -0.005 else "")}">{eur(d, True)}</span></div>')
+    return (f'<div class="blok"><h2>Deze week</h2><p class="sub">Laatste 7 dagen: samen '
+            f'<b class="{kl}">{eur(verschil, True)}</b> · {n_tr} trade{"s" if n_tr != 1 else ""}</p>'
+            + "".join(rij(*r) for r in regels) + "</div>")
+
+
 def status(data):
     vandaag = datetime.now().date()
     problemen = []
@@ -466,6 +496,7 @@ def main():
 <div class="blok held"><span class="k">Alle {len(VERSIES)} bots samen</span>
 <span class="groot">{eur(totaal)}</span>
 <span class="{kl}">{eur(tres, True)} ({pct(tres / tstart)}) sinds de start met {eur(tstart)}</span></div>
+{weekoverzicht(data)}
 <div class="blok"><h2>Stand per bot</h2><p class="sub">Waarde nu en verloop van de laatste 30 dagen (stippellijn = start {eur(config.START_BEDRAG)})</p>
 {rijen}</div>
 <div class="blok"><h2>Markt nu</h2>{markt(data)}</div>
