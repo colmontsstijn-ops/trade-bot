@@ -6,6 +6,8 @@ UUR=$(date -u +%H)
 echo "=== $(date -u '+%Y-%m-%d %H:%M') UTC ==="
 # Kansen-jager: elk uur, handelt (op papier) alleen na een plotse grote daling.
 $PY kansen.py || echo "Kansen-jager overgeslagen."
+# Vast bedrag per week: koopt één keer per week (eerste run van de week), daarna niets.
+$PY dca.py || echo "Vast per week overgeslagen."
 # De dagelijkse bots: om 08:00, 11:00 en 14:00 Belgische tijd (2e en 3e keer = vangnet als de 1e faalt).
 case "$UUR" in
   07|10|13)
@@ -13,7 +15,6 @@ case "$UUR" in
       $PY paper.py $opt || echo "paper.py $opt overgeslagen."
     done
     $PY mix.py || echo "60/40-mix overgeslagen."
-    $PY dca.py || echo "Vast per week overgeslagen."
     ;;
 esac
 $PY live.py || echo "Live koersen overgeslagen."
