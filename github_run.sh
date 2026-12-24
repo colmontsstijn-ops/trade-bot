@@ -8,15 +8,14 @@ echo "=== $(date -u '+%Y-%m-%d %H:%M') UTC ==="
 $PY kansen.py || echo "Kansen-jager overgeslagen."
 # Vast bedrag per week: koopt één keer per week (eerste run van de week), daarna niets.
 $PY dca.py || echo "Vast per week overgeslagen."
-# De dagelijkse bots: om 08:00, 11:00 en 14:00 Belgische tijd (2e en 3e keer = vangnet als de 1e faalt).
-case "$UUR" in
-  07|10|13)
-    for opt in "" --v3 --snel --uitbraak --mvrv; do
-      $PY paper.py $opt || echo "paper.py $opt overgeslagen."
-    done
-    $PY mix.py || echo "60/40-mix overgeslagen."
-    ;;
-esac
+# De dagelijkse bots: elke run vanaf 07:00 UTC (08:00 Belgische tijd). GitHub start geplande runs
+# vaak tot een uur te laat, dus geen vast uur. Een bot die vandaag al beslist heeft, doet niets meer.
+if [ "$((10#$UUR))" -ge 7 ]; then
+  for opt in "" --v3 --snel --uitbraak --mvrv; do
+    $PY paper.py $opt || echo "paper.py $opt overgeslagen."
+  done
+  $PY mix.py || echo "60/40-mix overgeslagen."
+fi
 $PY live.py || echo "Live koersen overgeslagen."
 $PY vergelijking.py || echo "Vergelijking overgeslagen."
 $PY dashboard.py
