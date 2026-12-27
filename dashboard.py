@@ -203,6 +203,17 @@ def kaart(sleutel, titel, uitleg, st, punten, rijen):
 
 
 CSS = """
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--lijn);
+padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--tekst2);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs a span{font-size:20px}nav.tabs a.aan{color:var(--v2);font-weight:650}
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+.voortgang{height:8px;background:var(--lijn);border-radius:4px;overflow:hidden;margin-top:10px}
+.voortgang i{display:block;height:100%;background:var(--v2);border-radius:4px}
+.crit{margin:8px 0 0;padding-left:20px;font-size:14px}.crit li{margin-bottom:6px}
+.evrij{padding:12px 0;border-bottom:1px solid var(--lijn)}.evrij:last-child{border-bottom:0}
+.evcijf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.evcijf div{background:var(--bg);border-radius:10px;padding:8px 10px}.evrij .voet{margin-top:6px}
 .status{border-radius:12px;padding:10px 14px;margin:14px 0;font-size:14px;font-weight:550}
 .status.ok{background:color-mix(in srgb,var(--plus) 12%,var(--surface));color:var(--tekst)}
 .status.let{background:color-mix(in srgb,var(--mvrv) 22%,var(--surface));color:var(--tekst)}
@@ -472,12 +483,121 @@ VERS_JS = """
 const T0 = Date.now();
 function vers() {
   if (location.protocol.startsWith('http')) {
-    location.replace(location.pathname.replace(/[^/]*$/, '') + 'inhoud.html?t=' + Date.now());
+    const f = (location.pathname.match(/[^/]*$/)[0] || 'inhoud.html');
+    location.replace(f + '?t=' + Date.now());
   } else { location.reload(); }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - T0 > 60000) vers(); });
 setTimeout(vers, 300000);
+document.querySelectorAll('nav.tabs a').forEach(a => a.addEventListener('click', e => {
+  if (location.protocol.startsWith('http')) { e.preventDefault(); location.href = a.getAttribute('href') + '?t=' + Date.now(); }
+}));
 """
+
+
+EVALUATIE_DATUM = "2027-03-31"
+EVAL_UIT = os.path.join(HIER, "evaluatie.html")
+
+
+def kop():
+    return f"""<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tradebot</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tradebot"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icoon.png"><link rel="icon" href="icoon.png"><link rel="manifest" href="manifest.json">
+<style>{CSS}</style></head><body>"""
+
+
+def menu(actief):
+    items = [("inhoud.html", "Overzicht", "📊"), ("evaluatie.html", "Evaluatie", "🎯")]
+    return '<nav class="tabs">' + "".join(
+        f'<a href="{h}" class="{"aan" if h == actief else ""}"><span>{i}</span>{t}</a>' for h, t, i in items) + "</nav>"
+
+
+def max_daling(waarden):
+    top, dd = waarden[0] if waarden else 0, 0.0
+    for w in waarden:
+        top = max(top, w)
+        if top:
+            dd = min(dd, w / top - 1)
+    return dd
+
+
+def evaluatie(data):
+    vandaag = datetime.now().date()
+    doel = datetime.strptime(EVALUATIE_DATUM, "%Y-%m-%d").date()
+    eerste = datetime.strptime("2026-12-08", "%Y-%m-%d").date()
+    nog = (doel - vandaag).days
+    voortgang = min(1, max(0, (vandaag - eerste).days / (doel - eerste).days))
+    houden = houden_waarden(data)
+    # Wat deed de markt sinds de start (BTC uit het logboek van versie 2)?
+    btc = []
+    for r in data["v2"][2]:
+        for x in str(r.get("prijzen", "")).split():
+            if x.startswith("BTC="):
+                btc.append(float(x[4:]))
+    if LIVE["prijzen"].get("BTC"):
+        btc.append(LIVE["prijzen"]["BTC"])
+    markt = ""
+    if len(btc) > 1:
+        hoog, laag, nu_ = max(btc) / btc[0] - 1, min(btc) / btc[0] - 1, btc[-1] / btc[0] - 1
+        stijg = "✓" if hoog >= 0.15 else "○"
+        daal = "✓" if laag <= -0.15 else "○"
+        markt = (f'<div class="blok"><h2>Wat de markt al deed</h2><p class="sub">BTC sinds de start op 8 december</p>'
+                 f'<div class="cijfers"><div><span class="k">Nu</span><span class="v">{pct(nu_)}</span></div>'
+                 f'<div><span class="k">Hoogste</span><span class="v">{pct(hoog)}</span></div>'
+                 f'<div><span class="k">Laagste</span><span class="v">{pct(laag)}</span></div></div>'
+                 f'<p class="voet">{stijg} Een stijging van 15% of meer meegemaakt<br>{daal} Een daling van 15% of meer '
+                 f'meegemaakt<br>Pas als de bots allebei gezien hebben, zegt de vergelijking echt iets.</p></div>')
+    rijen = []
+    for k, t, _, _ in VERSIES:
+        st, punten, alle = data[k]
+        w = waarde_van(st, punten)
+        if w is None or not alle:
+            continue
+        start = datetime.strptime(alle[0]["dag"][:10], "%Y-%m-%d").date()
+        dagen = (vandaag - start).days
+        res = (w + st.get("opgenomen", 0.0)) / config.START_BEDRAG - 1
+        h = houden.get(k)
+        hres = h / config.START_BEDRAG - 1 if h else None
+        dd = max_daling([r["waarde"] for r in punten] + [w])
+        hdd = None
+        n_tr = sum(1 for r in alle if is_trade(r))
+        gemist = ""
+        if k in ("v2", "v3", "snel", "uitbraak", "mvrv"):
+            dagen_log = {r["dag"][:10] for r in alle}
+            verwacht = (vandaag - start).days - 1
+            mis = max(0, verwacht - len(dagen_log))
+            gemist = "✓ geen dag gemist" if mis == 0 else f"⚠️ {mis} dag{'en' if mis != 1 else ''} gemist"
+        verschil = res - hres if hres is not None else None
+        rijen.append((verschil if verschil is not None else -9, k, t, dagen, res, hres, dd, n_tr, gemist))
+    rijen.sort(key=lambda r: -r[0])
+    html_r = []
+    for verschil, k, t, dagen, res, hres, dd, n_tr, gemist in rijen:
+        vtekst = "" if hres is None else (
+            f'<span class="{"plus" if verschil > 0.0005 else ("min" if verschil < -0.0005 else "")}">'
+            f'{"+" if verschil >= 0 else "−"}{f"{abs(verschil) * 100:.1f}".replace(".", ",")}%-punt</span> t.o.v. gewoon houden ({pct(hres)})')
+        html_r.append(
+            f'<div class="evrij"><div class="naam"><span class="stip" style="background:var(--{k})"></span><b>{t}</b>'
+            f'<small>{dagen} dagen · {n_tr} trade{"s" if n_tr != 1 else ""}{" · " + gemist if gemist else ""}</small></div>'
+            f'<div class="evcijf"><div><span class="k">Resultaat</span><span class="v">{pct(res)}</span></div>'
+            f'<div><span class="k">Grootste daling</span><span class="v">{pct(dd) if dd < -0.0005 else "0,0%"}</span></div></div>'
+            f'<p class="voet">{vtekst}</p></div>')
+    return f"""
+<div class="blok held"><span class="k">Eerste evaluatie</span><span class="groot">31 maart 2027</span>
+<span>{"nog " + str(nog) + " dagen" if nog > 0 else "het is zover"}</span>
+<div class="voortgang"><i style="width:{voortgang:.0%}"></i></div></div>
+<div class="blok"><h2>Waar we dan op letten</h2><ol class="crit">
+<li><b>Betrouwbaar?</b> Draaide de bot elke dag, zonder gaten of fouten?</li>
+<li><b>Beter dan gewoon houden?</b> Meer rendement, of hetzelfde met een kleinere daling onderweg.</li>
+<li><b>Zoals in de test?</b> Gedraagt hij zich zoals de backtest voorspelde, in een stijgende én een dalende markt?</li>
+<li><b>Genoeg gezien?</b> Te weinig trades of een markt die alleen in één richting ging, zegt nog niets.</li>
+</ol><p class="voet">Na de evaluatie houden we de 2 à 3 beste bots, en stoppen we de rest. Echt geld komt pas daarna, en alleen als jij dat wil.</p></div>
+{markt}
+<div class="blok"><h2>Voorlopige stand</h2><p class="sub">Gesorteerd op verschil met gewoon houden. Na enkele weken is dit vooral toeval.</p>
+{"".join(html_r)}</div>"""
 
 
 def main():
@@ -486,14 +606,7 @@ def main():
     nu = datetime.now().strftime("%d-%m %H:%M")
     totaal, tres, tstart, rijen = overzicht(data)
     kl = "plus" if tres > 0.005 else ("min" if tres < -0.005 else "")
-    pagina = f"""<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tradebot</title>
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tradebot"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="icoon.png"><link rel="icon" href="icoon.png"><link rel="manifest" href="manifest.json">
-<style>{CSS}</style></head><body><main>
+    pagina = kop() + f"""<main>
 <header><h1>Tradebot</h1><p>Nep-geld op echte koersen · bijgewerkt {nu}</p></header>
 {status(data)}
 <div class="blok held"><span class="k">Alle {len(VERSIES)} bots samen</span>
@@ -506,9 +619,15 @@ def main():
 <div class="blok"><h2>Aankopen en verkopen</h2><p class="sub">Laatste twee weken, nieuwste eerst</p>{tijdlijn(data)}</div>
 <details class="blok"><summary><h2>Details per bot</h2></summary><div class="raster2">{kaarten}</div></details>
 <p class="voet">Paper trading: er worden geen echte orders geplaatst. Crypto via Bitvavo, 60/40-mix via Yahoo Finance.</p>
-</main><script>{VERS_JS}</script></body></html>"""
+</main>{menu("inhoud.html")}<script>{VERS_JS}</script></body></html>"""
     with open(UIT, "w", encoding="utf-8") as f:
         f.write(pagina)
+    ev = kop() + f"""<main>
+<header><h1>Evaluatie</h1><p>Wanneer en hoe we kiezen · bijgewerkt {nu}</p></header>
+{evaluatie(data)}
+</main>{menu("evaluatie.html")}<script>{VERS_JS}</script></body></html>"""
+    with open(EVAL_UIT, "w", encoding="utf-8") as f:
+        f.write(ev)
     print(f"Dashboard gemaakt: {UIT}")
 
 
