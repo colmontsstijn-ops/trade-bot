@@ -23,4 +23,4 @@ $PY dashboard.py
 # Meldingen op je telefoon (ntfy): nieuwe trades en problemen; zondag 18:00 een weekoverzicht.
 $PY meldingen.py || echo "Meldingen overgeslagen."
 if [ "$(date -u +%u)" = "7" ] && [ "$UUR" = "17" ]; then $PY meldingen.py --week; fi
-mkdir -p docs && cp dashboard.html docs/inhoud.html && cp evaluatie.html docs/evaluatie.html
+mkdir -p docs && cp dashboard.html docs/inhoud.html && cp evaluatie.html docs/evaluatie.html && cp plan.html docs/plan.html

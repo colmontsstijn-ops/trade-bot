@@ -206,7 +206,9 @@ CSS = """
 nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--lijn);
 padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:10}
 nav.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--tekst2);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
-nav.tabs a span{font-size:20px}nav.tabs a.aan{color:var(--v2);font-weight:650}
+nav.tabs a span{font-size:20px}
+.tabelwrap{overflow-x:auto;margin:0 -4px}table.plan{font-size:13px}table.plan td,table.plan th{padding:7px 4px;vertical-align:top}
+table.plan td:first-child{font-weight:550}a{color:var(--v2)}code{font-size:12px}nav.tabs a.aan{color:var(--v2);font-weight:650}
 body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .voortgang{height:8px;background:var(--lijn);border-radius:4px;overflow:hidden;margin-top:10px}
 .voortgang i{display:block;height:100%;background:var(--v2);border-radius:4px}
@@ -497,6 +499,7 @@ document.querySelectorAll('nav.tabs a').forEach(a => a.addEventListener('click',
 
 EVALUATIE_DATUM = "2027-03-31"
 EVAL_UIT = os.path.join(HIER, "evaluatie.html")
+PLAN_UIT = os.path.join(HIER, "plan.html")
 
 
 def kop():
@@ -511,7 +514,7 @@ def kop():
 
 
 def menu(actief):
-    items = [("inhoud.html", "Overzicht", "📊"), ("evaluatie.html", "Evaluatie", "🎯")]
+    items = [("inhoud.html", "Overzicht", "📊"), ("evaluatie.html", "Evaluatie", "🎯"), ("plan.html", "Plan", "💶")]
     return '<nav class="tabs">' + "".join(
         f'<a href="{h}" class="{"aan" if h == actief else ""}"><span>{i}</span>{t}</a>' for h, t, i in items) + "</nav>"
 
@@ -628,6 +631,13 @@ def main():
 </main>{menu("evaluatie.html")}<script>{VERS_JS}</script></body></html>"""
     with open(EVAL_UIT, "w", encoding="utf-8") as f:
         f.write(ev)
+    import plan_inhoud
+    pl = kop() + f"""<main>
+<header><h1>Plan</h1><p>Correct beleggen als Belg · stand {plan_inhoud.STAND}</p></header>
+{plan_inhoud.pagina()}
+</main>{menu("plan.html")}<script>{VERS_JS}</script></body></html>"""
+    with open(PLAN_UIT, "w", encoding="utf-8") as f:
+        f.write(pl)
     print(f"Dashboard gemaakt: {UIT}")
 
 
