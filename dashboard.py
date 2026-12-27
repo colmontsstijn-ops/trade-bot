@@ -457,7 +457,7 @@ def status(data):
             problemen.append(f"{t} is nog niet gestart")
             continue
         oud = (vandaag - datetime.strptime(st["laatste_dag"][:10], "%Y-%m-%d").date()).days
-        if oud > (4 if k == "mix" else 2):
+        if oud > (4 if k in ("mix", "etf") else 2):
             problemen.append(f"{t} niet bijgewerkt sinds {st['laatste_dag']}")
     if not LIVE["tijd"]:
         problemen.append("geen koersen van het laatste uur")
