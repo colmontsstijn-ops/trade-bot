@@ -37,7 +37,7 @@ jobs:
         run: |
           git config user.name "tradebot"
           git config user.email "tradebot@users.noreply.github.com"
-          git add -A paper_staat*.json paper_log*.csv live_prijzen.json houden_start.json meldingen_staat.json dashboard.html docs
+          git add -A paper_staat*.json paper_log*.csv live_prijzen.json houden_start.json meldingen_staat.json *.html docs
           git diff --cached --quiet || git commit -m "Paper-run $(date -u '+%Y-%m-%d %H:%M') UTC"
           git pull --rebase && git push
       - name: Melden als er iets misliep
