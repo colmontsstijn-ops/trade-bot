@@ -15,6 +15,7 @@ if [ "$((10#$UUR))" -ge 7 ]; then
     $PY paper.py $opt || echo "paper.py $opt overgeslagen."
   done
   $PY mix.py || echo "60/40-mix overgeslagen."
+  $PY etf_trend.py || echo "Wereld-ETF trend overgeslagen."
 fi
 $PY live.py || echo "Live koersen overgeslagen."
 $PY vergelijking.py || echo "Vergelijking overgeslagen."

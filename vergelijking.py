@@ -17,7 +17,7 @@ import config
 HIER = os.path.dirname(os.path.abspath(__file__))
 UIT = os.path.join(HIER, "houden_start.json")
 ACHTERVOEGSEL = {"v2": "", "v3": "_v3", "snel": "_snel", "uitbraak": "_uitbraak", "mvrv": "_mvrv",
-                 "mix": "_mix", "kansen": "_kansen", "dca": "_dca"}
+                 "mix": "_mix", "kansen": "_kansen", "dca": "_dca", "etf": "_etf"}
 
 
 def eerste_rij(k):
@@ -40,7 +40,7 @@ def main():
         if not r:
             continue
         dag = r["dag"]
-        if k == "mix":
+        if k in ("mix", "etf"):
             p = dict(x.split("=") for x in r["prijzen"].split())
             uit[k] = {"dag": dag, "prijzen": {c: float(p[c]) for c in gewichten}}
             continue
