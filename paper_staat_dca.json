@@ -1,18 +1,18 @@
 {
-  "cash": 950.0,
+  "cash": 900.0,
   "coins": {
-    "BTC": 0.0007900158478605389,
-    "ETH": 0.01052139103272149
+    "BTC": 0.0015508854130779303,
+    "ETH": 0.02067869165621878
   },
-  "laatste_dag": "2026-12-27",
-  "laatste_week": "2026-W52",
+  "laatste_dag": "2026-12-28",
+  "laatste_week": "2026-W53",
   "prijzen": {
-    "BTC": 45904.0,
-    "ETH": 1481.65
+    "BTC": 45862.0,
+    "ETH": 1472.34
   },
   "doel": {
     "BTC": 0.7,
     "ETH": 0.3
   },
-  "uitleg_signalen": "Elke week \u20ac 50 bijkopen (70% BTC, 30% ETH). Nog \u20ac 950 over, genoeg voor 19 weken."
+  "uitleg_signalen": "Elke week \u20ac 50 bijkopen (70% BTC, 30% ETH). Nog \u20ac 900 over, genoeg voor 18 weken."
 }
