@@ -2,14 +2,14 @@
   "cash": 1000.0,
   "coins": {},
   "laatste_dag": "2026-12-29",
-  "laatste_uur": "2026-12-29 13:00",
+  "laatste_uur": "2026-12-29 14:00",
   "prijzen": {
-    "BTC": 45209.0,
-    "ETH": 1449.5
+    "BTC": 45299.0,
+    "ETH": 1452.79
   },
   "doel": {
     "BTC": 0.0,
     "ETH": 0.0
   },
-  "uitleg_signalen": "Onder de top van de laatste 90 uur: BTC -3.6%, ETH -3.6%. Hij koopt vanaf -10%."
+  "uitleg_signalen": "Onder de top van de laatste 90 uur: BTC -3.4%, ETH -3.4%. Hij koopt vanaf -10%."
 }
