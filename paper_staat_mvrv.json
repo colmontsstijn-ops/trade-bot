@@ -3,19 +3,19 @@
   "coins": {
     "ETH": 0.11194574505114473
   },
-  "laatste_dag": "2026-12-28",
+  "laatste_dag": "2026-12-29",
   "doel": {
     "BTC": 0.0833,
-    "ETH": 0.1667
+    "ETH": 0.0833
   },
   "signalen_totaal": 6,
   "trend": {
     "BTC": 1,
-    "ETH": 2
+    "ETH": 1
   },
   "prijzen": {
-    "BTC": 45889.0,
-    "ETH": 1473.65
+    "BTC": 45201.0,
+    "ETH": 1446.18
   },
-  "bijgewerkt": "2026-12-29T07:16:16+00:00"
+  "bijgewerkt": "2026-12-30T07:00:18+00:00"
 }
