@@ -3,14 +3,14 @@
   "coins": {
     "IWDA": 7.545812648965578
   },
-  "laatste_dag": "2026-12-30",
+  "laatste_dag": "2026-12-31",
   "laatste_maand": "2026-12",
   "doel": {
     "IWDA": 1.0
   },
   "prijzen": {
-    "IWDA": 132.57000732421875
+    "IWDA": 131.85000610351562
   },
-  "bijgewerkt": "2026-12-31T23:33:26+00:00",
+  "bijgewerkt": "2027-01-01T09:48:20+00:00",
   "uitleg_signalen": "Trend: 9 van 9 gemiddelden (4 tot 12 maanden) onder de koers. Beslist op de eerste koersdag van elke maand; volgende keer begin volgende maand."
 }
