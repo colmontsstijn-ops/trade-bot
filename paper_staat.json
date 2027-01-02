@@ -1,18 +1,18 @@
 {
   "cash": 1000.0,
   "coins": {},
-  "laatste_dag": "2026-12-31",
+  "laatste_dag": "2027-01-01",
   "doel": {
-    "ETH": 0.0149
+    "ETH": 0.0295
   },
   "prijzen": {
-    "BTC": 46872.0,
-    "ETH": 1517.75
+    "BTC": 44994.0,
+    "ETH": 1471.65
   },
-  "bijgewerkt": "2027-01-01T07:06:25+00:00",
+  "bijgewerkt": "2027-01-02T07:51:16+00:00",
   "signalen_totaal": 16,
   "trend": {
     "BTC": 0,
-    "ETH": 1
+    "ETH": 2
   }
 }
